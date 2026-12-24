@@ -1,0 +1,32 @@
+# Tarefas
+
+- [x] Confirmar Unity 6000.7.1f1, URP 17.7.0 e Input System 6.7.0.
+- [x] Criar arena 3D isométrica com shader estilizado e duelo.
+- [ ] Validar sensação de controle e leitura do golpe com o jogador. Critério proposto para a primeira sessão de teste é vencer um duelo esquivando ao menos uma vez e reiniciar.
+- [ ] Definir plataforma final e primeira interação da casa depois da validação do combate.
+- [x] Refinar movimento, animações, impacto, indicador de mira e segundo ataque da Sentinela.
+- [x] Implementar combo, nova animação da esquiva, lâmina neutra e teste da câmera por trás.
+- [ ] Avaliar câmera de perto, giro livre e leitura da estocada durante o duelo.
+- [x] Suavizar câmera na esquiva e integrar dardo de gelo (Q) e raio místico vermelho (E).
+- [ ] Avaliar conforto em esquivas consecutivas e equilíbrio das recargas.
+- [x] Criar estudo visual de mata fechada preservando a área do duelo.
+- [ ] Avaliar a direção artística da clareira antes de expandir o cenário.
+- [x] Refinar inversão, embalo, esquiva e combo. Testar com pausas de impacto e quatro cadências simuladas.
+- [x] Suavizar saída da rolada e testar ataque por pressão, defesa frontal, quebra de guarda e parry.
+- [x] Postura, parries consecutivos, execução, barras por tipo, investida e rajada.
+- [ ] Avaliar recuperação, ritmo dos quatro ataques e janela de execução em duelo livre.
+- [x] Corrigir barras, dobrar HP, reduzir recuperação de postura e testar vitórias sem execução e reações defensivas.
+- [ ] Avaliar frequência das defesas inimigas em partidas livres.
+- [x] Calibrar bloqueio, parry e pausas em duelos completos automatizados.
+- [ ] Avaliar subjetivamente o ritmo com jogador humano, especialmente contra o soldado.
+- [x] Variar ataques por distância e postura, testar pressão e execução da Sentinela.
+- [ ] Avaliar em duelo livre se a abertura de recuperação da execução está confortável.
+- [x] Polir execuções e testar adaptação temporária a Q e E.
+- [ ] Avaliar ritmo da câmera e pressão contra jogador especializado em magia.
+- [x] Remodelar armaduras, floresta e ruínas em pixel art 3D e validar a versão Windows.
+- [ ] Avaliar em duelo livre a leitura da espada contra a mata e os braseiros.
+- [x] Pesquisar ferramentas, instalar game-dev e Blender portáteis e validar o fluxo GLB.
+- [ ] Proposta para o próximo trabalho de arte — validar pivôs e animações de uma peça de armadura no Unity.
+- [x] Integrar HUD medieval, ícones e ajuda por F1 e testar o duelo na versão Windows.
+- [ ] Conferir a leitura da ajuda em F1 durante partida manual.
+- [x] Organizar capturas, remover instaladores redundantes e tutorial, testar e preparar cópia versionada do projeto Unity.

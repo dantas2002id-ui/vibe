@@ -1,0 +1,526 @@
+using UnityEngine;
+using System.Collections;
+
+public partial class Sanctuary
+{
+    bool checking;
+    IEnumerator Capture(string name){
+        Pose(hero); Pose(guard);
+        yield return new WaitForSeconds(.34f);
+        var folder=System.IO.Path.GetFullPath(System.IO.Path.Combine(Application.dataPath,"../../Captures"));
+        System.IO.Directory.CreateDirectory(folder);
+        ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(folder,name+".png"));
+        yield return new WaitForSeconds(.23f);
+    }
+    IEnumerator Check(){
+        checking=true;
+        yield return new WaitForSeconds(.7f);
+        yield return Capture("preview");
+        bool cameraOk=Vector3.Dot(cam.transform.forward,hero.root.forward)>.8f;
+        hero.Face(-right);
+        yield return Capture("cavaleiro");
+        hero.Face(right);
+        Material neutral=guard.blade.sharedMaterial;
+        hero.pos=-right*1.4f; guard.pos=right*1.4f;
+        guard.StartMove(Move.Heavy); guard.age=.61f;
+        yield return Capture("corte");
+        cameraOk &= neutral==guard.blade.sharedMaterial;
+        guard.StartMove(Move.Thrust); guard.age=.43f;
+        yield return Capture("estocada");
+        cameraOk &= neutral==guard.blade.sharedMaterial;
+        guard.StartMove(Move.Idle); hero.pos=-right;guard.pos=right;
+        Spend(Move.Heavy,34); hero.age=.43f; Tick(hero,guard,.02f);
+        bool ok=guard.hp==EnemyLife-43&&stamina==66&&freeze>.07f;
+        sparkAge=.055f; UpdateSparks();
+        yield return Capture("impacto");
+        ResetFight();
+        hero.pos=-right;guard.pos=right;
+        Spend(Move.Light,18);Tick(hero,guard,.17f);Tick(hero,guard,.02f);
+        ok &= guard.hp==EnemyLife-22&&stamina==82;
+        ResetFight(); hero.pos=-right;guard.pos=right;
+        hero.StartMove(Move.Roll); hero.age=.14f; guard.StartMove(Move.Heavy);
+        guard.age=.81f; Tick(guard,hero,.02f);
+        ok &= hero.hp==100&&guard.hit&&freeze==0;
+        hero.StartMove(Move.Idle);guard.StartMove(Move.Heavy);guard.age=.81f;Tick(guard,hero,.02f);
+        ok &= hero.hp==72;
+        ResetFight(); Spend(Move.Roll,25); Vector3 origin=hero.pos;
+        for(int i=0;i<50;i++) Tick(hero,guard,.01f);
+        ok &= Mathf.Abs(Vector3.Distance(origin,hero.pos)-2.88f)<.01f && hero.move==Move.Idle;
+        Debug.Log("CINZA contato e esquiva "+ok);
+        ResetFight(); hero.pos=-right;guard.pos=right; delay=0;
+        BeginStrike(Move.Heavy);
+        ok &= guard.move==Move.Heavy;
+        hero.pos=-right*4;
+        for(int i=0;i<185;i++) Simulate(Vector3.zero,right,.01f);
+        ok &= guard.move==Move.Idle;
+        delay=0; hero.pos=-right*1.8f;guard.pos=right*1.8f;
+        BeginStrike(Move.Thrust);
+        Debug.Log("Sequencia "+guard.move+" "+ok);
+        ok &= guard.move==Move.Thrust;
+        for(int i=0;i<75;i++) Tick(guard,hero,.01f);
+        Debug.Log("HP frontal "+hero.hp);
+        ok &= hero.hp==80;
+        ResetFight(); hero.pos=-right+forward*1.4f;guard.pos=right;
+        guard.StartMove(Move.Thrust);
+        for(int i=0;i<75;i++) Tick(guard,hero,.01f);
+        ok &= hero.hp==100;
+        Debug.Log("CINZA estocada "+ok);
+        ResetFight(); Spend(Move.Light,18);hero.age=.39f;
+        Queue(Move.Roll,forward);
+        for(int i=0;i<16;i++) Simulate(Vector3.zero,right,.01f);
+        ok &= hero.move==Move.Roll&&stamina==57&&Vector3.Dot(hero.rollDir,forward)>.99f&&Vector3.Dot(hero.pos+right*2.65f,forward)>.01f;
+        ResetFight(); Spend(Move.Heavy,34); Queue(Move.Light,right);
+        for(int i=0;i<110;i++) Simulate(Vector3.zero,right,.01f);
+        ok &= hero.move==Move.Idle&&stamina<80;
+        ResetFight(); Simulate(right,right,.01f);
+        ok &= hero.velocity.magnitude>0&&hero.velocity.magnitude<1;
+        for(int i=0;i<20;i++) Simulate(right,right,.01f);
+        ok &= Mathf.Abs(hero.velocity.magnitude-4.6f)<.01f;
+        for(int i=0;i<10;i++) Simulate(Vector3.zero,right,.01f);
+        ok &= hero.velocity==Vector3.zero;
+        Debug.Log("CINZA anteriores "+ok+" camera e lamina "+cameraOk);
+        ok &= cameraOk;
+        ResetFight(); hero.pos=-right; guard.pos=right; delay=10;
+        for(int n=1;n<=3;n++){
+            Queue(Move.Light,Vector3.zero);
+            for(int frame=0;frame<90;frame++){
+                freeze=0; Simulate(Vector3.zero,right,.01f);
+                if(hero.move==Move.Light&&combo==n&&hero.hit) break;
+            }
+            Debug.Log("CINZA combo "+combo+" HP "+guard.hp);
+            ok &= hero.hit&&combo==n&&guard.hp==EnemyLife-(n==1?22:n==2?44:80);
+            if(n<3) for(int i=0;i<12;i++) Simulate(Vector3.zero,right,.01f);
+        }
+        ok &= stamina==46&&freeze>.09f;
+        sparkAge=.052f; UpdateSparks();
+        yield return Capture("finalizador");
+        for(int i=0;i<100;i++) Simulate(Vector3.zero,right,.01f);
+        Queue(Move.Light,right); Simulate(Vector3.zero,right,.01f);
+        ok &= combo==1;
+        ResetFight(); hero.StartMove(Move.Roll); hero.age=.19f;
+        yield return Capture("esquiva");
+        ResetFight(); delay=10;
+        Queue(Move.Ice,right);
+        for(int i=0;i<35;i++) Simulate(Vector3.zero,right,.01f);
+        ShowMagic(); yield return Capture("gelo");
+        bool spells=flight>0&&guard.hp==EnemyLife&&stamina==84;
+        for(int i=0;i<45;i++) Simulate(Vector3.zero,right,.01f);
+        spells &= flight<=0&&guard.hp==EnemyLife-18&&chill>0&&!Ready(Move.Ice);
+        Queue(Move.Ice,right); Simulate(Vector3.zero,right,.01f);
+        spells &= hero.move==Move.Idle;
+        Queue(Move.RayCast,right);
+        for(int i=0;i<38;i++) Simulate(Vector3.zero,right,.01f);
+        ShowMagic(); yield return Capture("raio");
+        spells &= guard.hp==EnemyLife-50&&beamLife>0&&!Ready(Move.RayCast)&&stamina==56;
+        for(int i=0;i<450;i++) Simulate(Vector3.zero,right,.01f);
+        spells &= guard.hp==EnemyLife-50&&Ready(Move.RayCast)&&Ready(Move.Ice)&&chill<=0;
+        ResetFight(); locked=false; delay=10;
+        Queue(Move.RayCast,forward);
+        for(int i=0;i<80;i++) Simulate(Vector3.zero,forward,.01f);
+        spells &= guard.hp==EnemyLife;
+        ResetFight(); guard.pos=right; hero.pos=-right;
+        Queue(Move.Ice,right); guard.StartMove(Move.Heavy); guard.age=.78f;
+        for(int i=0;i<45;i++) Simulate(Vector3.zero,right,.01f);
+        spells &= hero.hp==72&&flight==0&&Ready(Move.Ice);
+        Debug.Log("CINZA magias "+spells);
+        ResetFight(); hero.pos=-right*.8f; guard.pos=right*.8f;
+        Queue(Move.Roll,forward);
+        float peak=0;
+        for(int i=0;i<48;i++){
+            Simulate(Vector3.zero,right,.01f);
+            Vector3 before=view; TrackTarget(.01f);
+            peak=Mathf.Max(peak,Vector3.Angle(before,view)/.01f);
+        }
+        Debug.Log("CINZA giro em graus/s "+peak);
+        ok &= spells&&peak>0&&peak<160;
+        ok &= MeasureFeel();
+        foreach(int fps in new[]{30,60,90,144}) ok &= FrameCheck(fps);
+        foreach(int fps in new[]{30,60,90,144}) ok &= ControlCheck(fps);
+        ok &= GuardCheck();
+        yield return Capture("parry");
+        ok &= PostureCheck();
+        yield return Capture("postura");
+        hero.pos=-right;guard.pos=right;Pressure(guard,100,false);guard.age=.34f;
+        yield return Capture("execucao");
+        common=true; ResetFight(); hero.posture=38; guard.posture=31; guard.hp=60;
+        yield return Capture("comum");
+        ok &= guard.hp<EnemyLife&&Pressure(guard,24,false);
+        common=false;ResetFight();guard.StartMove(Move.Rush);guard.age=.52f;
+        yield return Capture("investida");
+        foreach(bool soldier in new[]{false,true}){
+            common=soldier;
+            ok &= HealthCheck();
+            ok &= ReactionCheck();
+        }
+        common=false; ResetFight();hero.pos=-right;guard.pos=right;
+        Spend(Move.Light,18); hero.age=.15f; Tick(hero,guard,.02f);
+        yield return Capture("vida");
+        ok &= TacticsCheck();
+        ResetFight();hero.pos=-right*1.4f;guard.pos=right*1.4f;
+        Pressure(hero,100,false);
+        for(int i=0;i<48;i++) AdvanceDuel(Vector3.zero,right,.01f);
+        yield return Capture("sentinela-execucao");
+        for(int i=0;i<27;i++) AdvanceDuel(Vector3.zero,right,.01f);
+        UpdateBurst(.07f); sparkAge=.06f;UpdateSparks();
+        yield return Capture("sentinela-impacto");
+        ok &= CheckAdaptation();
+        ResetFight();hero.pos=-right*1.4f;guard.pos=right*1.4f;
+        Pressure(guard,100,false);guard.age=.5f;Queue(Move.Light,right);
+        for(int i=0;i<24;i++) AdvanceDuel(Vector3.zero,right,.01f);
+        yield return Capture("execucao-preparo");
+        for(int i=0;i<18;i++) AdvanceDuel(Vector3.zero,right,.01f);
+        UpdateBurst(.064f); sparkAge=.07f;UpdateSparks();
+        ok &= End&&ShowingFinish&&freeze>.08f;
+        yield return Capture("execucao-impacto");
+        for(int i=0;i<79;i++) FinishFall(.01f);
+        UpdateBurst(.79f); sparkAge=1;UpdateSparks();
+        yield return Capture("execucao-queda");
+        for(int i=0;i<50;i++) FinishFall(.01f);
+        ok &= End&&!ShowingFinish;
+        ResetFight(); hero.hp=60;hero.pos=-right;guard.pos=right;
+        Pressure(hero,100,false);
+        for(int i=0;i<75;i++) AdvanceDuel(Vector3.zero,right,.01f);
+        ok &= hero.hp==0&&ShowingFinish;
+        for(int i=0;i<140;i++) FinishFall(.01f);
+        ok &= !ShowingFinish;
+        Debug.Log("CINZA TEST "+ok); Application.Quit(ok?0:1);
+    }
+
+    bool CheckAdaptation(){
+        ResetFight();
+        bool pass=true;
+        int baseRush=0,adaptedRush=0,baseDodge=0,adaptedDodge=0;
+        for(int n=0;n<2;n++){
+            ResetFight();
+            if(n==1){
+                for(int i=0;i<3;i++){
+                    Spend(i==1?Move.RayCast:Move.Ice,0);
+                    hero.age=Windup(hero.move);
+                    Cast(hero);
+                    pass &= MagePressure==i*.5f;
+                    ForgetSpells(2.6f);
+                }
+            }
+            hero.StartMove(Move.Ice);
+            for(int i=0;i<100;i++){
+                float sample=(i+.5f)/100;
+                if(PickStrike(5,sample)==Move.Rush){
+                    if(n==0) baseRush++; else adaptedRush++;
+                }
+                guard.StartMove(Move.Idle);
+                ChooseResponse(hero.pos-guard.pos,sample);
+                if(guard.move==Move.Sidestep){
+                    if(n==0) baseDodge++; else adaptedDodge++;
+                }
+            }
+        }
+        pass &= adaptedRush>baseRush&&adaptedDodge==82&&baseDodge==43&&PursuitSpeed>3.7f;
+        float before=Vector3.Distance(hero.pos,guard.pos);
+        ChooseResponse(hero.pos-guard.pos,.1f);
+        for(int i=0;i<40;i++) Tick(guard,hero,.01f);
+        pass &= Vector3.Distance(hero.pos,guard.pos)<before;
+        guard.StartMove(Move.Idle); chill=1;
+        ChooseResponse(hero.pos-guard.pos,.01f);
+        pass &= guard.move==Move.Idle;
+        ForgetSpells(9);
+        pass &= MagePressure==0&&DodgeChance==.43f;
+        common=true;ResetFight();RememberSpell();RememberSpell();RememberSpell();
+        pass &= MagePressure==0;
+        common=false;
+        var saved=tactics;
+        foreach(Move spell in new[]{Move.Ice,Move.RayCast}){
+            int baseline=0,trained=0;
+            for(int i=1;i<=100;i++) for(int state=0;state<2;state++){
+                tactics=new System.Random(i);
+                ResetFight();delay=.34f;planGuard=false;
+                if(state==1){RememberSpell();RememberSpell();RememberSpell();}
+                Queue(spell,right);
+                for(int step=0;step<96;step++) AdvanceDuel(Vector3.zero,right,.01f);
+                if(guard.hp==EnemyLife){if(state==0) baseline++;else trained++;}
+            }
+            Debug.Log($"DODGE {spell} baseline={baseline} trained={trained}");
+            pass &= trained>baseline;
+        }
+        tactics=saved;
+        Debug.Log($"MAGIC AI pass={pass} rush={baseRush}/{adaptedRush} dodge={baseDodge}/{adaptedDodge}");
+        return pass;
+    }
+    bool TacticsCheck(){
+        ResetFight();
+        int normal=0,danger=0,far=0,cautious=0,repeats=0;
+        for(int i=0;i<1000;i++){
+            float p=(i+.5f)/1000;
+            hero.posture=guard.posture=0;lastStrike=Move.Idle;
+            if(PickStrike(2,p)==Move.Flurry) normal++;
+            if(PickStrike(5,p)==Move.Rush) far++;
+            hero.posture=85;
+            if(PickStrike(2,p)==Move.Flurry) danger++;
+            hero.posture=0;guard.posture=85;
+            if(PickStrike(2,p)==Move.Thrust) cautious++;
+            guard.posture=0;lastStrike=Move.Flurry;
+            if(PickStrike(2,p)==Move.Flurry) repeats++;
+        }
+        bool pass=danger>normal&&far>500&&cautious>300&&repeats<normal;
+        Debug.Log($"TACTICS closeFlurry={normal} pressure={danger} farRush={far} cautiousThrust={cautious} repeat={repeats}");
+        foreach(int fps in new[]{30,60,90,144}){
+            foreach(int test in new[]{0,1,2,3,4}){
+                ResetFight(); hero.pos=-right;guard.pos=right;hero.posture=90;
+                PlanPause(false); pass &= delay<.4f;
+                if(test==1) hero.hp=70;
+                guard.StartMove(Move.Heavy);guard.age=.818f;
+                MouseActions(false,false,false,true,.01f);
+                AdvanceDuel(Vector3.zero,right,.01f);
+                pass &= guard.move==Move.Punish&&hero.move==Move.Stun;
+                bool rolled=false;
+                for(int frame=0;frame<fps*1.42f;frame++){
+                    if(!rolled&&test>=2&&hero.age>.425f){
+                        Queue(Move.Roll,test==2?forward:test==3?-right:right);rolled=true;
+                    }
+                    AdvanceDuel(Vector3.zero,right,1f/fps);
+                }
+                int expected=test==0?20:test==1?0:100;
+                pass &= hero.hp==expected&&hero.posture==0&&guard.hit;
+                if(hero.hp!=expected) Debug.Log($"Punish fail {fps} {test} hp={hero.hp}");
+            }
+        }
+        common=true;ResetFight();Pressure(hero,100,false);
+        pass &= guard.move!=Move.Punish;
+        common=false;ResetFight();Pressure(hero,100,false);
+        for(int i=0;i<110;i++) AdvanceDuel(Vector3.zero,right,.01f);
+        pass &= hero.hp==100&&guard.move==Move.Punish;
+        Debug.Log("TACTICS execution "+pass);
+        return pass;
+    }
+    bool HealthCheck(){
+        ResetFight(); hero.pos=-right; guard.pos=right;
+        bool pass=EnemyLife==(common?164:360)&&EnemyHealthRatio==1;
+        int swings=0;
+        // Let the enemy recover between hits so no posture break or execution can intervene.
+        while(!End&&swings<20){
+            hero.StartMove(Move.Light);
+            hero.age=.15f; Tick(hero,guard,.02f);
+            swings++;
+            if(swings==1) pass &= EnemyHealthRatio>0&&EnemyHealthRatio<1&&guard.hp==EnemyLife-22;
+            RecoverPosture(guard,12);
+            pass &= guard.move!=Move.Stun;
+        }
+        pass &= guard.hp==0&&EnemyHealthRatio==0&&End&&swings==(common?8:17);
+        foreach(bool ice in new[]{true,false}){
+            ResetFight();
+            guard.hp=1;
+            pass &= EnemyHealthRatio>0;
+            MagicHit(ice,right);
+            pass &= End&&guard.hp==0&&guard.move==Move.Hurt;
+        }
+        ResetFight();guard.posture=40;guard.quiet=2;RecoverPosture(guard,1);
+        pass &= Mathf.Abs(guard.posture-28.8f)<.01f;
+        hero.posture=40;hero.StartMove(Move.Block);hero.quiet=2;RecoverPosture(hero,1);
+        pass &= Mathf.Abs(hero.posture-16.8f)<.01f;
+        Debug.Log($"HP max={EnemyLife} kills={pass} swordHits={swings}");
+        return pass;
+    }
+    bool ReactionCheck(){
+        bool pass=true;
+        foreach(float chance in new[]{.01f,.29f,.95f}){
+            ResetFight();hero.pos=-right;guard.pos=right;
+            Spend(Move.Light,18);hero.age=.06f;
+            ChooseResponse(hero.pos-guard.pos,chance);
+            for(int i=0;i<14;i++) AdvanceDuel(Vector3.zero,right,.01f);
+            if(chance<.08f) pass &= hero.posture==24&&guard.hp==EnemyLife;
+            else if(chance<.34f) pass &= guard.posture==16&&guard.hp==EnemyLife;
+            else pass &= guard.hp==EnemyLife-22;
+        }
+        foreach(Move spell in new[]{Move.Ice,Move.RayCast}){
+            ResetFight();delay=10;Spend(spell,28);hero.age=.06f;
+            ChooseResponse(hero.pos-guard.pos,.01f);
+            for(int i=0;i<85;i++) AdvanceDuel(Vector3.zero,right,.01f);
+            pass &= guard.hp==EnemyLife&&Vector3.Distance(guard.pos,right*2.65f)>1.8f;
+        }
+        Debug.Log($"AI max={EnemyLife} reactions={pass}");
+        return pass;
+    }
+    bool ControlCheck(int fps){
+        float dt=1f/fps;
+        ResetFight(); delay=10; hero.pos=-right;guard.pos=right;
+        for(int i=0;i<fps*2;i++){
+            MouseActions(i==0,i<fps*1.67f,false,false,dt);
+            AdvanceDuel(Vector3.zero,right,dt);
+        }
+        bool pass=guard.hp==EnemyLife-43;
+        ResetFight(); delay=10;hero.pos=-right;guard.pos=right;
+        for(int i=0;i<fps;i++){
+            MouseActions(i==0,i<fps*.09f,false,false,dt);
+            AdvanceDuel(Vector3.zero,right,dt);
+        }
+        pass &= guard.hp==EnemyLife-22;
+        ResetFight();delay=10;Queue(Move.Roll,forward);
+        float slowest=100;
+        for(int i=0;i<fps*.65f;i++){
+            Vector3 start=hero.pos;
+            AdvanceDuel(forward,right,dt);
+            if(i*dt>.32f) slowest=Mathf.Min(slowest,Vector3.Dot(hero.pos-start,forward)/dt);
+        }
+        Debug.Log($"CINZA buttons {fps} {pass} minExit={slowest:F2}");
+        return pass&&slowest>2&&hero.velocity.magnitude>4.5f;
+    }
+    void StrikeDefense(float wait,int energy,bool behind,Move attack){
+        ResetFight(); delay=10; hero.pos=-right;guard.pos=right;
+        Vector3 facing=behind?-right:right;
+        hero.Face(facing); stamina=energy; rest=2;
+        MouseActions(false,false,true,true,.01f);
+        for(int i=0;i<wait*100;i++) Simulate(Vector3.zero,facing,.01f);
+        guard.StartMove(attack);guard.age=Stats(guard).wind-.005f;
+        Simulate(Vector3.zero,facing,.01f);
+    }
+    bool GuardCheck(){
+        StrikeDefense(.3f,100,false,Move.Heavy);
+        bool pass=hero.hp==100&&stamina==100&&hero.posture==36&&guard.hit;
+        StrikeDefense(.3f,100,false,Move.Thrust);
+        pass &= hero.hp==100&&hero.posture==27;
+        StrikeDefense(.3f,10,false,Move.Heavy);
+        pass &= hero.move==Move.Block&&stamina==10;
+        Pressure(hero,70,false);
+        pass &= hero.move==Move.Stun;
+        StrikeDefense(.05f,100,true,Move.Heavy);
+        pass &= hero.hp==72;
+        StrikeDefense(.08f,100,false,Move.Thrust);
+        pass &= guard.posture>20&&hero.hp==100&&guard.move==Move.Thrust;
+        StrikeDefense(.1f,100,false,Move.Heavy);
+        pass &= guard.posture>29&&hero.hp==100&&stamina==100;
+        sparkAge=.08f; UpdateSparks();
+        Debug.Log("CINZA defesa "+pass);
+        return pass;
+    }
+    bool PostureCheck(){
+        ResetFight(); hero.posture=99;hero.StartMove(Move.Block);
+        parryTime=.1f;guard.StartMove(Move.Heavy);
+        bool pass=Deflect(-right)&&hero.move==Move.Block&&hero.posture==100;
+        pass &= Deflect(-right)&&hero.move==Move.Stun;
+        hero.age=.44f;Queue(Move.Roll,forward);
+        Simulate(Vector3.zero,right,.01f);
+        pass &= hero.move==Move.Roll&&hero.posture==0;
+        ResetFight(); hero.pos=-right; guard.pos=right;delay=.25f;
+        Spend(Move.Light,18); ChooseResponse(hero.pos-guard.pos,.45f); hero.age=.15f;Tick(hero,guard,.02f);
+        pass &= guard.hp==EnemyLife&&guard.posture==16;
+        ResetFight();MouseActions(false,false,true,true,.01f); UpdateDefense(.01f);
+        MouseActions(false,false,true,true,.01f); UpdateDefense(.01f);
+        pass &= parryTime<ParryWindow;
+        ResetFight();hero.posture=80;hero.quiet=2;RecoverPosture(hero,.5f);
+        float normal=80-hero.posture;
+        hero.posture=80; hero.StartMove(Move.Block);RecoverPosture(hero,.5f);
+        pass &= 80-hero.posture>normal;
+        hero.posture=80;hero.hp=20;RecoverPosture(hero,.5f);
+        pass &= 80-hero.posture<normal;
+        ResetFight(); delay=0; BeginStrike(Move.Rush);
+        for(int i=0;i<110;i++) AdvanceDuel(Vector3.zero,right,.01f);
+        Debug.Log($"CINZA rush hp={hero.hp} {guard.move}");
+        pass &= hero.hp==68;
+        ResetFight(); guard.pos=right;hero.pos=-right;delay=0;BeginStrike(Move.Flurry);
+        int count=0;
+        for(int i=0;i<270;i++){
+            int old=hero.hp;
+            AdvanceDuel(Vector3.zero,right,.01f);
+            if(hero.hp<old) count++;
+        }
+        Debug.Log($"CINZA flurry hits={count}");
+        pass &= count==4;
+        ResetFight();guard.pos=right;hero.pos=-right;delay=0;BeginStrike(Move.Flurry);
+        for(int i=0;i<265;i++){
+            if(guard.move==Move.Flurry&&Stats(guard).wind-guard.age<.06f&&!guard.hit&&parryTime<=0)
+                MouseActions(false,false,true,true,.01f);
+            AdvanceDuel(Vector3.zero,right,.01f);
+        }
+        Debug.Log($"CINZA flurry parry hp={hero.hp} posture={guard.posture}");
+        pass &= hero.hp==100&&guard.posture>70;
+        Pressure(guard,40,false);
+        Queue(Move.Light,right);
+        for(int i=0;i<45;i++) AdvanceDuel(Vector3.zero,right,.01f);
+        pass &= guard.hp==0;
+        ResetFight();guard.pos=right;hero.pos=-right;
+        Pressure(guard,100,false);
+        for(int i=0;i<200;i++) AdvanceDuel(Vector3.zero,right,.01f);
+        pass &= guard.move!=Move.Stun&&guard.posture==0;
+        ResetFight(); hero.posture=63;guard.posture=84;guard.hp=114;hero.hp=78;
+        Debug.Log("CINZA postura "+pass);
+        return pass;
+    }
+    bool FrameCheck(int fps){
+        ResetFight(); delay=10; hero.pos=-right; guard.pos=right;
+        Queue(Move.Light,right);
+        int hits=0;
+        float dt=1f/fps;
+        for(int frame=0;frame<2*fps;frame++){
+            int hp=guard.hp;
+            AdvanceDuel(Vector3.zero,right,dt);
+            Pose(hero); Pose(guard);
+            if(guard.hp<hp){
+                hits++;
+                if(hits<3) Queue(Move.Light,right);
+            }
+        }
+        bool passed=hits==3&&guard.hp==EnemyLife-80&&hero.move==Move.Idle;
+        ResetFight(); delay=10;
+        Vector3 origin=hero.pos;
+        Queue(Move.Roll,forward);
+        for(int frame=0;frame<fps;frame++){
+            AdvanceDuel(Vector3.zero,right,dt);
+            Pose(hero);
+        }
+        float distance=Vector3.Dot(hero.pos-origin,forward);
+        Debug.Log($"CINZA {fps} fps hits={hits} lateral={distance:F3}");
+        return passed&&Mathf.Abs(distance-2.88f)<.01f&&hero.move==Move.Idle;
+    }
+    bool MeasureFeel(){
+        const float dt=1f/120;
+        ResetFight(); delay=10;
+        for(int i=0;i<30;i++) Simulate(right,right,dt);
+        int reverse=0;
+        while(Vector3.Dot(hero.velocity,right)>0&&reverse<60){
+            Simulate(-right,right,dt); reverse++;
+        }
+        ResetFight(); delay=10;
+        for(int i=0;i<30;i++) Simulate(right,right,dt);
+        Vector3 start=hero.pos;
+        Queue(Move.Light,right);
+        for(int i=0;i<12;i++) Simulate(right,right,dt);
+        float carry=Vector3.Distance(start,hero.pos);
+        ResetFight(); delay=10; Pose(hero);
+        Quaternion pose=hero.body.rotation;
+        Queue(Move.Roll,-right);
+        float peakTurn=0;
+        for(int i=0;i<90;i++){
+            Simulate(Vector3.zero,right,dt); Pose(hero);
+            peakTurn=Mathf.Max(peakTurn,Quaternion.Angle(pose,hero.body.rotation));
+            pose=hero.body.rotation;
+        }
+        ResetFight(); delay=10; hero.pos=-right; guard.pos=right;
+        Queue(Move.Light,right);
+        int hits=0; float elapsed=0;
+        for(int i=0;i<360&&hits<3;i++){
+            int hp=guard.hp; freeze=0;
+            Simulate(Vector3.zero,right,dt); Pose(hero);
+            if(guard.hp<hp){
+                hits++; elapsed=(i+1)*dt;
+                if(hits<3) Queue(Move.Light,right);
+            }
+        }
+        Debug.Log($"FEEL reverseMs={reverse*dt*1000:F1} carry={carry:F3} peakDegrees={peakTurn:F1} hits={hits} time={elapsed:F3}");
+        return reverse<=10&&carry>.15f&&carry<.4f&&hits==3&&peakTurn<25&&guard.hp==EnemyLife-80&&stamina==46;
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
