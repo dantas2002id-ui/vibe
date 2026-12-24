@@ -6,6 +6,8 @@ public partial class Sanctuary
     enum Move { Idle, Light, Heavy, Roll, Hurt, Thrust, Ice, RayCast, Block, Stun, Rush, Flurry, Sidestep, Execute, Punish }
     class Fighter {
         public Transform root,body,arm;
+        public Transform[] gloves=new Transform[2];
+        public Vector3 freeHand,previousHand;
         public Transform[] feet=new Transform[2];
         public Renderer blade;
         public int hp;
@@ -23,6 +25,7 @@ public partial class Sanctuary
         public Vector3 pos {get=>root.position; set=>root.position=Vector3.ClampMagnitude(value,7.1f);}
         public void Face(Vector3 dir){ if(dir.sqrMagnitude>.001f) root.forward=dir; }
         public void StartMove(Move next){
+            previousHand=freeHand;
             fromTorso=body.localRotation; fromSword=arm.localRotation;
             fromHand=arm.localPosition; fromHip=body.localPosition;
             blendTime=next==Move.Hurt?.035f:next==Move.Light?.075f:.09f;
@@ -57,6 +60,10 @@ public partial class Sanctuary
         Stage(); InitSparks(); InitBurst(); hero=Spawn(false); guard=Spawn(true); InitMagic();
         ResetFight();
         Application.targetFrameRate=90;
+        if(System.Array.Exists(System.Environment.GetCommandLineArgs(),a=>a=="-cinzaVideo")){
+            StartCoroutine(RecordDemo()); return;
+        }
+        if(System.Array.Exists(System.Environment.GetCommandLineArgs(),a=>a=="-trilha"))EnterTrail(true);
         if(System.Array.Exists(System.Environment.GetCommandLineArgs(),a=>a=="-sparring")){
             RunSeries(); common=false; StartPractice(101); sparring=true;
         }
@@ -89,7 +96,10 @@ public partial class Sanctuary
             pixels=new RenderTexture(w,360,24){filterMode=FilterMode.Point,antiAliasing=1};
             cam.targetTexture=pixels;
         }
+        if(onTrail){TrailView();return;}
         FollowCamera();
+        if(fencing&&frame<510)FilmSword();
+        if(PortraitShot)FilmPortrait();
     }
     void OnDestroy(){
         Cursor.lockState=CursorLockMode.None;
@@ -136,6 +146,11 @@ public partial class Sanctuary
         if(checking) return;
         float dt=Mathf.Min(Time.deltaTime,.06f);
         var k=Keyboard.current; var m=Mouse.current;
+        if(k!=null&&!recording&&k.f3Key.wasPressedThisFrame)EnterTrail(!onTrail);
+        if(onTrail){
+            if(!recording&&k!=null&&k.escapeKey.wasPressedThisFrame){EnterTrail(false);return;}
+            TrailUpdate(k,m,dt);return;
+        }
         if(k!=null&&k.f1Key.wasPressedThisFrame) hints=!hints;
         if(k!=null&&k.f2Key.wasPressedThisFrame){common=!common;ResetFight();}
         if(k!=null&&k.rKey.wasPressedThisFrame) ResetFight();
@@ -149,7 +164,8 @@ public partial class Sanctuary
         }
         if(End){FinishFall(dt); Cursor.lockState=CursorLockMode.None; Pose(hero);Pose(guard);return;}
         Vector3 walk=Vector3.zero;
-        if(sparring){TrackTarget(dt); walk=PracticeInput(dt);}
+        if(recording){TrackTarget(dt); walk=DemoInput(dt);}
+        else if(sparring){TrackTarget(dt); walk=PracticeInput(dt);}
         else if(k!=null){
             if(k.tabKey.wasPressedThisFrame) locked=!locked;
             ReadView(m,dt);
@@ -350,32 +366,3 @@ public partial class Sanctuary
         }
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

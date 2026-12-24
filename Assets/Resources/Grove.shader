@@ -31,7 +31,7 @@ Shader "Cinza/Grove" {
    float power=1/(.32+dot(v,v));
    return max(power-.036,0)*(.95+.05*sin(_Time.y*10+p.x));
  }
- float4 _Fighters;
+ float4 _Fighters; float _Trail, _Leap;
  float contact(float2 delta){
    float2 v=delta+float2(.22,.18);
    float along=dot(v,float2(.77,.64));
@@ -41,7 +41,8 @@ Shader "Cinza/Grove" {
  }
  half4 frag(V i):SV_Target{
    float3 p=i.world;
-   float r=length(p.xz);
+   float r=length(p.xz-(_Trail>.5?_Fighters.xy:float2(0,0)));
+   if(_Trail>.5&&i.tint.a>.1&&p.y>.5)clip(distance(p,_WorldSpaceCameraPos)-1.15);
    float2 q=floor(p.xz*18.)/18.;
    float2 wall=floor(float2(abs(i.n.x)>.6?p.z:p.x,p.y)*24)/24.;
    float grain=hash(q*18+floor(p.y*24));
@@ -67,6 +68,13 @@ Shader "Cinza/Grove" {
          c=float3(.038,.078,.126)+(hash(floor(q*float2(4,17)))>.86?.09:0);
       }
       c*=grain>.92?1.28:grain<.18?.67:1;
+      if(_Trail>.5){
+         float edge=abs(q.x-2.25*sin(.31*q.y))+.65*noise(q*1.83)+.25*grain;
+         float dirt=noise(q*2.37)+grain*.4;
+         c=lerp(float3(.054,.031,.024),float3(.21,.143,.093),dirt*.83);
+         if(edge>1.86)c=lerp(float3(.022,.049,.035),float3(.067,.146,.088),noise(q*3.2));
+         if(edge<1.4&&dirt>.94)c*=1.22;
+      }
    }else if(i.tint.a<.6){
       float bark=noise(wall*float2(4.7,.56))+.32*noise(wall*float2(13,2))+.23*grain;
       c*=bark>.99?1.27:bark<.61?.45:.84;
@@ -82,10 +90,18 @@ Shader "Cinza/Grove" {
    c*=canopy>.97?1.58:canopy>.76?1.03:.59;
    c*=1-.56*smoothstep(4.5,8.8,r);
    float glow=fire(p);
+   if(_Trail>.5){
+     float n=clamp(round((p.z-3)/5),0,6);
+     float z=n*5+3;
+     float3 lamp=float3(2.25*sin(.31*z)-2*cos(3.14159265*n),1.38,z);
+     float3 dv=p-lamp;
+     glow=max(0,.76/(.44+dot(dv,dv))-.048);
+   }
    c+=float3(1,.295,.046)*glow*(.19+min(1,c.r*8));
    if(i.tint.a>.9)c=i.tint.rgb*.74;
    if(i.tint.a<.1){
       float shadow=max(contact(q-_Fighters.xy),contact(q-_Fighters.zw));
+      if(_Trail>.5)shadow=contact(q-_Fighters.xy)*(1-.74*_Leap);
       c*=1-floor(shadow*6+.5)/6;
    }
    float fog=smoothstep(7.7,22,r);

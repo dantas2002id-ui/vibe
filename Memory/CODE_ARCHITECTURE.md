@@ -20,3 +20,14 @@ Assets/Knight.cs constrói as peças de armadura e a capa. Assets/Motion.cs posi
 Tools/game-dev.cmd resolve a instalação portátil em ../.tools/cinza. Tools/Test-Toolkit.ps1 valida o ambiente sem depender do Editor. Ver Memory/TOOLKIT.md.
 
 Assets/Display.cs cria texturas de 33×33 para os três selos e desenha a interface via OnGUI em Repaint. Assets/Duel.cs trata F1 e libera texturas e fonte.
+
+Assets/Motion.cs calcula os apoios no espaço da raiz e converte para o corpo. Assets/Knight.cs usa Palm de Assets/Magic.cs para guiar o braço livre. Assets/DemoRecorder.cs ativa somente com -cinzaVideo e usa comandos simulados, seguido por PracticeInput. Grava 690 quadros em Temp/Film a 30 Hz para codificação externa.
+
+Assets/Swordplay.cs calcula arco de ataque, contrapeso e alcance das duas mãos. Assets/Motion.cs mistura poses pelo centro da pega. Assets/Knight.cs posiciona manoplas e resolve cotovelos. Assets/DuelChecks.cs mede alinhamento e distância. Para reprodução lateral usar -cinzaVideo -sword.
+
+Assets/Wanderer.cs gera o protagonista e articula cabeça, clavículas, faixa, bacia e pernas. Assets/Knight.cs preserva o modelo dos inimigos e compartilha a espada. Assets/Swordplay.cs usa posição dinâmica dos ombros. Assets/DemoRecorder.cs aceita -cinzaVideo -errante.
+Assets/LimbSkin.cs atualiza as seções das mangas, antebraços e calças com os pontos articulares do Errante. Assets/Wanderer.cs gera o rosto e Assets/Resources/Stone.shader usa o acabamento 7 para os traços faciais.
+Assets/Trail.cs cria o cenário sob demanda, alterna a arena e controla deslocamento e câmera fora do limite do duelo. Assets/Motion.cs e Assets/Knight.cs aplicam poses de trilha. Assets/Resources/Grove.shader texturiza a estrada. Para filmar usar -cinzaVideo -trilha.
+Assets/Stride.cs gera a malha do colete, aplica rotação parcial da bacia, calcula a passada rápida e ajusta a altura de rolagem pelos vértices de apoio, incluindo os membros de Assets/LimbSkin.cs.
+Assets/Wanderer.cs liga a cabeça ao pescoço articulado. Assets/Knight.cs interpola direções de braço e antebraço para a corrida livre. Assets/Trail.cs mede o arco dos cotovelos e a elevação das clavículas.
+Assets/Anatomy.cs constrói a gola e a malha cervical em espaço do tronco. FlexWaist chama FitNeck após Spine. As bordas usam a última seção das costelas e a primeira da mandíbula. RollSupport lê o mesmo vetor deformado.

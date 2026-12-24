@@ -39,82 +39,52 @@ public partial class Sanctuary
         bool boss=f==guard;
         Vector3 gait=f.velocity+f.momentum*Mathf.Clamp01(1-f.age/.13f);
         float speed=Mathf.Clamp01(gait.magnitude/(boss?2.12f:4.6f));
+        bool trail=onTrail&&!boss;
         float stride=Mathf.Sin(f.step)*speed;
+        if(trail)stride=Mathf.Sin(f.step)*Mathf.Sqrt(speed)*(1-air);
+        float beat=Mathf.Cos(f.step*2)*speed;
+        float travel=Vector3.Dot(gait,f.root.forward)/4.6f;
         float lateral=Vector3.Dot(gait,f.root.right)/4.6f;
         float breath=Mathf.Sin(Time.time*3.7f)*.023f;
-        float yaw=(boss?-25:25), pitch=7*Vector3.Dot(gait,f.root.forward)/4.6f, height=breath+.065f*Mathf.Abs(stride);
-        float bladeYaw=(boss?5:-10)+stride*5, bladePitch=-9+stride*8;
-        Vector3 hand=V(.23f,.87f+.04f*stride,.08f-.055f*stride);
+        float yaw=(boss?-25:25)*(1-.64f*speed)-13*stride+breath*72;
+        float pitch=11*travel+beat*2+breath*46, height=breath*(1-speed)-.043f*speed-.037f*beat;
+        float transfer=0;
+        float bladeYaw=(boss?55:-39)+stride*6, bladePitch=(boss?-31:-24)+stride*6;
+        Vector3 hand=V(.092f,.913f+.05f*stride+.025f*beat,.16f+.065f*stride);
+        if(!boss){
+            float lag=Mathf.Cos(f.step)*speed;
+            float running=Running(f);
+            float opposite=stride*Mathf.Clamp(travel,-1,1);
+            yaw+=stride*9+opposite*14+lag*4+breath*90-9*running;
+            bladeYaw+=running*(74+10*lag);
+            bladePitch+=running*(30-5*stride-12*Mathf.Max(0,travel));
+            hand=Vector3.Lerp(hand,V(.254f,.901f+.047f*lag,.012f-.127f*opposite),running);
+            pitch+=2*lag-1.8f*beat;
+            height-=.022f*speed;
+            pitch+=running*(4+2*lag);
+            hand+=V(.042f*lag,.035f*lag,-.022f*stride);
+        }
         string tint="+d6eeff";
+        Quaternion sword=Quaternion.Euler(bladePitch,bladeYaw,0);
         if(f.attacking){
-            var a=Stats(f);
-            float t=f.age-a.wind;
-            float load=Ease(f.age/(a.wind*.78f));
-            if(!boss&&f.move==Move.Heavy) load=.66f+.34f*load;
-            float recover=Ease((t-a.active)/a.recovery);
-            float weight=load*(1-recover);
-            bool thrust=f.move==Move.Thrust;
-            bool heavy=f.move==Move.Heavy;
-            float swing=thrust?Ease((t+.045f)/.14f):Ease((t+.09f)/.19f);
-            float twist=thrust?Mathf.Lerp(38,-6,swing):Mathf.Lerp(39,-41,swing);
-            yaw=Mathf.Lerp(yaw,twist,weight);
-            pitch=Mathf.Lerp(0,Mathf.Lerp(thrust?15:-9,thrust?23:14,swing),weight);
-            height-=weight*(thrust?.17f:.07f);
-            if(thrust){
-                // Draw the point back at the hip, then extend on a straight line.
-                hand=Vector3.Lerp(hand,V(.21f,1.08f,Mathf.Lerp(-.58f,.58f,swing)),weight);
-                bladeYaw=Mathf.Lerp(bladeYaw,-twist-4,weight);
-                bladePitch=Mathf.Lerp(bladePitch,-pitch,weight);
-            }else{
-                hand+=V(.06f,heavy?.39f:.12f,.16f)*weight;
-                bladeYaw=Mathf.Lerp(bladeYaw,Mathf.Lerp(57,-62,swing),weight);
-                bladePitch=Mathf.Lerp(bladePitch,Mathf.Lerp(heavy?-51:-12,9,swing),weight);
-            }
-            if(f.move==Move.Rush){
-                float run=Ease((f.age-.17f)/.18f)*(1-Ease((f.age-.67f)/.16f));
-                stride=run*Mathf.Sin(f.age*24);
-                height-=.21f*run;
-                pitch+=24*run;
-                bladeYaw+=48*run;
-                bladePitch+=13*run;
-                hand.y-=.36f*run;
-            }
-            if(f.move==Move.Flurry){
-                float side=pulse%2==0?1:-1;
-                float arc=Mathf.Lerp(1,-1,Ease((t+.075f)/.15f));
-                yaw=Mathf.Lerp(-25,side*arc*35,weight);
-                bladeYaw=Mathf.Lerp(5,side*arc*60,weight);
-                bladePitch=Mathf.Lerp(-9,pulse==3?Mathf.Lerp(-68,16,swing):arc*16,weight);
-                hand.x=side*.24f;
-                hand.y+=weight*(pulse==3?.46f:.2f);
-            }
-            if(!boss&&f.move==Move.Light){
-                if(combo==2){
-                    // Reverse across the torso from a low guard.
-                    yaw=Mathf.Lerp(25,Mathf.Lerp(-42,47,swing),weight);
-                    bladeYaw=Mathf.Lerp(-10,Mathf.Lerp(-60,55,swing),weight);
-                    bladePitch=Mathf.Lerp(-9,Mathf.Lerp(21,-34,swing),weight);
-                    hand+=V(-.23f,.41f*swing-.12f,0)*weight;
-                }else if(combo==3){
-                    float chop=Ease((t+.115f)/.161f);
-                    yaw=Mathf.Lerp(25,Mathf.Lerp(12,-10,chop),weight);
-                    pitch=Mathf.Lerp(0,Mathf.Lerp(-14,22,chop),weight);
-                    bladeYaw=Mathf.Lerp(-10,-yaw,weight);
-                    bladePitch=Mathf.Lerp(-9,Mathf.Lerp(-90,4,chop),weight);
-                    hand=Vector3.Lerp(hand,V(.09f,Mathf.Lerp(1.72f,1.02f,chop),.44f),weight);
-                    height-=.12f*chop*weight;
-                }
-            }
-            if(!boss&&t<a.active) tint="+80ffff";
+            SwordStrike(f,ref yaw,ref pitch,ref height,ref transfer,ref stride,ref hand,ref sword);
+            if(!boss&&f.age<Stats(f).wind+Stats(f).active)tint="+80ffff";
         }
         if(IsSpell(f.move)){
-            float charge=Ease(f.age/Windup(f.move));
-            float release=Ease((f.age-Windup(f.move))/.28f);
-            yaw=Mathf.Lerp(25,-36,charge*(1-release));
-            pitch=12*charge*(1-release);
-            hand=V(.39f,1.13f,.4f);
-            bladePitch=-20; bladeYaw=41;
+            bool ice=f.move==Move.Ice;
+            float u=f.age/Windup(f.move), t=f.age-Windup(f.move);
+            float draw=Ease(u/.54f);
+            float push=Ease((u-.51f)/.51f);
+            float hold=draw*(1-Ease((t-(ice?.03f:.21f))/.18f));
+            float kick=Mathf.Sin(Mathf.PI*Mathf.Clamp01(t/.18f));
+            yaw=Mathf.Lerp(yaw,Mathf.Lerp(-34,34,push),hold);
+            pitch+=hold*(Mathf.Lerp(ice?5:-13,14,push)-kick*12);
+            height-=hold*(ice?.09f:.055f+.06f*push);
+            transfer=hold*(-.08f+.21f*push-.09f*kick);
+            hand=Vector3.Lerp(hand,V(.39f,.97f+.16f*draw,.12f-.22f*push),hold);
+            bladePitch-=hold*16; bladeYaw+=hold*47;
         }
+        float coverBlend=0;
         if(f.move==Move.Punish){
             float lift=Ease(f.age/.39f);
             float slam=Ease((f.age-.593f)/.16f);
@@ -148,8 +118,9 @@ public partial class Sanctuary
                 var a=Stats(f);
                 blend=f.age<a.wind?Ease((a.wind-.245f-f.age)/.105f):Ease((f.age-a.wind-a.active-.29f)/.1f);
             }
-            float beat=f.attacking?counterTime:enemyParry?parryBeat:-1;
-            float sweep=boss?Ease(1-Mathf.Abs(f.age-beat)/.15f):Ease(parryTime/ParryWindow);
+            coverBlend=blend;
+            float parryMoment=f.attacking?counterTime:enemyParry?parryBeat:-1;
+            float sweep=boss?Ease(1-Mathf.Abs(f.age-parryMoment)/.15f):Ease(parryTime/ParryWindow);
             yaw=Mathf.Lerp(yaw,-19+32*sweep,blend);
             pitch=Mathf.Lerp(pitch,8,blend);
             hand=Vector3.Lerp(hand,V(.28f,1,.5f),blend);
@@ -171,42 +142,55 @@ public partial class Sanctuary
             yaw+=9*wind; bladeYaw+=44*wind; bladePitch-=28*wind;
             hand+=V(.04f,.26f,.106f)*wind;
         }
+        float sprint=!boss?Ease((travel-.39f)/.56f)*(trail?1-air:Running(f)):0;
+        if(!trail&&sprint>0){
+            pitch+=13*sprint;
+            bladePitch-=15*sprint;
+            transfer+=.094f*sprint;
+            height-=.049f*sprint;
+        }
+        if(trail){
+            yaw=12*stride+9*lookTurn+breath*55;
+            pitch=3+9*speed+16*crouch+8*air+beat*1.4f;
+            lateral=lean*1.4f;
+            height=breath*(1-speed)-speed*(.043f+.034f*beat)-.187f*crouch-.036f*air;
+            float push=Mathf.Cos(f.step*2-.55f);
+            pitch+=sprint*(16+3*push)+9*launchLean;
+            yaw+=sprint*(-3*stride+2*Mathf.Cos(f.step));
+            height+=sprint*(-.059f+.029f*push+.034f*beat);
+            transfer=.048f*crouch+.106f*sprint+.065f*launchLean;
+        }
         f.arm.localPosition=hand;
-        f.arm.localRotation=Quaternion.Euler(bladePitch,bladeYaw,0);
+        f.arm.localRotation=f.attacking?Quaternion.Slerp(sword,Quaternion.Euler(-37,-54,-55),coverBlend):Quaternion.Euler(bladePitch,bladeYaw,0);
         f.blade.sharedMaterial=Paint(tint=="+d6eeff"?Edge:tint);
-        float tuck=f.move==Move.Roll?Ease(f.age/.095f)*(1-Ease((f.age-.31f)/.17f)):0;
+        float tuck=f.move==Move.Roll?Ease(f.age/.112f)*(1-Ease((f.age-.316f)/.157f)):0;
         if(f.hp==0&&lethalFinish) FallPose(f);
         else if(f.hp==0){
             f.body.localRotation=Quaternion.Euler(-88,0,0);
             f.body.localPosition=Vector3.up*.14f;
         }else if(f.move==Move.Roll){
-            float phase=Ease((f.age-.018f)/.396f);
-            float land=Ease((f.age-.33f)/.06f)*(1-Ease((f.age-.39f)/.1f));
-            float lean=18*tuck+14*land;
-            Vector3 localRoll=f.root.InverseTransformDirection(f.rollDir);
-            Vector3 axis=Quaternion.Euler(0,-13,0)*Vector3.Cross(Vector3.up,localRoll).normalized;
-            f.body.localRotation=Quaternion.AngleAxis(360*phase,axis)*Quaternion.Euler(lean,Mathf.Lerp(25,-20,tuck),19*tuck);
-            Vector3 pivot=V(.15f*tuck,.90f+.12f*tuck,.09f*tuck);
-            f.body.localPosition=Vector3.up*(.9f-.14f*tuck+.16f*Mathf.Sin(phase*Mathf.PI)-.08f*land)-f.body.localRotation*pivot;
-            float rise=Ease((f.age-.375f)/.115f);
-            f.body.localRotation=Quaternion.Slerp(f.body.localRotation,Quaternion.Euler(pitch,yaw,3*stride-7*lateral),rise);
-            f.body.localPosition=Vector3.Lerp(f.body.localPosition,Vector3.up*height,rise);
-            f.arm.localPosition+=V(.17f,.12f,.22f)*tuck;
-            f.arm.localRotation=Quaternion.Slerp(f.arm.localRotation,Quaternion.Euler(-15,89,0),tuck);
+            ShoulderRoll(f,tuck,pitch,yaw,stride,lateral,height,transfer);
         }else{
-            f.body.localRotation=Quaternion.Euler(pitch-16*f.recoil,yaw,3*stride+6*f.recoil-7*lateral);
-            f.body.localPosition=V(0,height,-.12f*f.recoil);
+            f.body.localRotation=Quaternion.Euler(pitch-16*f.recoil,yaw,(1-.68f*sprint)*(3*stride+(boss?0:4*Mathf.Cos(f.step)*speed))+6*f.recoil-7*lateral);
+            // Turn around the pelvis, leaving the planted foot independent of the rib cage.
+            var hips=Vector3.up*.84f;
+            f.body.localPosition=hips-f.body.localRotation*hips+V(.044f*stride+.07f*lateral,height,transfer-.12f*f.recoil);
         }
         if(f.age<f.blendTime&&f.hp>0){
             float alpha=Ease(f.age/f.blendTime);
             f.body.localRotation=Quaternion.Slerp(f.fromTorso,f.body.localRotation,alpha);
             f.body.localPosition=Vector3.Lerp(f.fromHip,f.body.localPosition,alpha);
+            Vector3 offset=Vector3.forward*.2665f;
+            Vector3 center=Vector3.Lerp(f.fromHand+f.fromSword*offset,f.arm.localPosition+f.arm.localRotation*offset,alpha);
             f.arm.localRotation=Quaternion.Slerp(f.fromSword,f.arm.localRotation,alpha);
-            f.arm.localPosition=Vector3.Lerp(f.fromHand,f.arm.localPosition,alpha);
+            f.arm.localPosition=center-f.arm.localRotation*offset;
         }
-        f.cape.localRotation=Quaternion.Euler(12-8*tuck+16*speed+stride*4+breath*75,0,2*stride);
+        if(!boss){Spine(f,stride,speed,lateral,tuck);FlexWaist(f,tuck);}
+        FitGrip(f);
+        if(boss) f.cape.localRotation=Quaternion.Euler(12-8*tuck+16*speed+stride*4+breath*75,0,2*stride);
         Vector3 local=f.body.InverseTransformDirection(gait.normalized);
         float plant=f.attacking?Ease(f.age/.14f)*(1-Ease((f.age-Stats(f).wind-Stats(f).active)/Stats(f).recovery)):0;
+        if(IsSpell(f.move)) plant=Ease(f.age/.16f)*(1-Ease((f.age-Windup(f.move))/(f.move==Move.Ice?.25f:.39f)));
         if(f.move==Move.Execute) plant=Ease(f.age/.27f)*(1-Ease((f.age-.68f)/.55f));
         if(f.move==Move.Punish) plant=Ease(f.age/.4f)*(1-Ease((f.age-1.02f)/.59f));
         for(int i=0;i<2;i++){
@@ -215,37 +199,33 @@ public partial class Sanctuary
             f.feet[i].localPosition+=V(.045f*sign,0,-.17f*sign)*plant;
             f.feet[i].localPosition+=V(.035f*sign,.35f,.38f+sign*.07f)*tuck;
             f.feet[i].localRotation=Quaternion.Euler(-63*tuck-sign*stride*25*local.z,0,sign*stride*19*local.x);
+            if(f.hp>0){
+                float swing=Mathf.Max(0,sign*Mathf.Cos(f.step));
+                float lift=swing*swing*speed;
+                Vector3 along=f.root.InverseTransformDirection(gait.normalized);
+                float step=sign*Mathf.Asin(Mathf.Clamp(Mathf.Sin(f.step),-1,1))*.248f*speed;
+                Vector3 anchor=V(sign*(.149f+.06f*plant-(boss?0:.044f*speed)),.249f+.215f*lift,-sign*(.065f*(1-speed)+.18f*plant))+along*step;
+                if(trail){
+                    float walk=1-Ease((speed-.44f)/.5f);
+                    anchor.z=Mathf.Lerp(anchor.z,sign*(Mathf.Sin(f.step)*.269f-.02f),walk*Ease(speed/.32f));
+                    anchor.y-=walk*lift*.066f;
+                    anchor=Vector3.Lerp(anchor,V(sign*.131f,sign>0?.56f:.38f,sign>0?.28f:-.34f),air);
+                }
+                float support=f.move==Move.Roll?1-Ease(f.age/.09f)+Ease((f.age-.36f)/.13f):1;
+                var foot=f.feet[i];
+                foot.localPosition=Vector3.Lerp(foot.localPosition,f.body.InverseTransformPoint(f.root.TransformPoint(anchor)),support);
+                Quaternion angle=Quaternion.Euler(lift*32*along.z,sign*10+12*lateral,-lift*25*along.x);
+                if(sprint>0){SprintFoot(f,sign,sprint,ref anchor,ref angle);foot.localPosition=Vector3.Lerp(foot.localPosition,f.body.InverseTransformPoint(f.root.TransformPoint(anchor)),support);}
+                if(trail)angle=Quaternion.Slerp(angle,Quaternion.Euler(sign>0?13:55,sign*8,0),air);
+                foot.localRotation=Quaternion.Slerp(foot.localRotation,Quaternion.Inverse(f.body.localRotation)*angle,support);
+            }
+            if(!boss&&tuck>0){
+                var foot=f.feet[i];
+                foot.localPosition=Vector3.Lerp(foot.localPosition,V(sign*.142f,.78f+.053f*sign,.198f+sign*.06f),tuck);
+                foot.localRotation=Quaternion.Slerp(foot.localRotation,Quaternion.Euler(61,sign*8,0),tuck);
+            }
             Articulate(f,i,sign,stride,tuck);
         }
+        if(!boss&&f.move==Move.Roll&&f.hp>0)RollSupport(f);
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

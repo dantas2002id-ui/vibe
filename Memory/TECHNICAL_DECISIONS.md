@@ -13,3 +13,5 @@
 
 ## 2026-12-24 — Direção visual
 Manter combate 3D em floresta medieval de fantasia sombria, com protagonista humanoide de armadura e acabamento pixel art por shaders.
+Adaptar a referência do protagonista sem armadura preservando o estilo 3D pixelado atual e a armadura dos adversários.
+Preservar o movimento do Errante ao refinar a anatomia. A malha acompanha as poses existentes sem alterar a cinemática nem os tempos de combate.

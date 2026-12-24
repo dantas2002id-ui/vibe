@@ -37,7 +37,15 @@ public partial class Sanctuary
         foreach(var item in new[]{dart,beam,frost,chargeOrb}) item.gameObject.SetActive(false);
     }
     void ResetMagic(){iceCooldown=rayCooldown=0; ClearMagic();}
-    Vector3 Palm=>hero.pos+Vector3.up*1.5f+hero.root.forward*.54f+hero.root.right*.68f;
+    Vector3 Palm {
+        get {
+            bool ice=hero.move==Move.Ice;
+            float u=hero.age/Windup(hero.move);
+            float reach=Ease((u-.51f)/.49f);
+            Vector3 draw=ice?V(-.48f,1.15f,.14f):V(-.58f,1.63f,-.12f);
+            return hero.root.TransformPoint(Vector3.Lerp(draw,V(-.19f,1.38f,.81f),reach));
+        }
+    }
     void ShowMagic(){
         if(End){ClearMagic();return;}
         bool charging=IsSpell(hero.move)&&!hero.hit;
@@ -59,7 +67,7 @@ public partial class Sanctuary
             RememberSpell();
             Vector3 origin=Palm;
             Vector3 target=guard.pos+Vector3.up*1.5f;
-            Vector3 dir=locked?(castTarget-origin).normalized:(f.root.forward*5.5f-f.root.right*.68f).normalized;
+            Vector3 dir=locked?(castTarget-origin).normalized:(f.root.forward*5.5f+f.root.right*.19f).normalized;
             if(f.move==Move.Ice){
                 iceCooldown=2.4f;
                 flight=1.35f;
@@ -103,11 +111,3 @@ public partial class Sanctuary
         }
     }
 }
-
-
-
-
-
-
-
-

@@ -85,6 +85,7 @@ public partial class Sanctuary
     void OnGUI(){
         if(!pixels||Event.current.type!=EventType.Repaint)return;
         GUI.DrawTexture(new Rect(0,0,Screen.width,Screen.height),pixels);
+        if(PortraitShot)return;
         if(label==null){
             label=new GUIStyle(GUI.skin.label){fontStyle=FontStyle.Bold,wordWrap=false,padding=new RectOffset()};
             serif=Font.CreateDynamicFontFromOSFont("Georgia",20);
@@ -92,6 +93,13 @@ public partial class Sanctuary
         }
         float s=Mathf.Min(Screen.width/1100f,Screen.height/640f),w=Screen.width/s,h=Screen.height/s;
         GUI.matrix=Matrix4x4.Scale(V(s,s,1));
+        if(onTrail){
+            if(!trailFilm){
+                TextAt(30,19,"Trilha do Vale",18,false,true);
+                TextAt(w/2,h-44,"WASD  Andar     Shift  Correr     Espaço  Rolar     F  Saltar     R  Reiniciar     F3  Duelo",14,true);
+            }
+            return;
+        }
         float mid=w/2;
         for(int i=0;i<16;i++)RectFill(0,5*i,w,5,fadeInk[i]);
         Bar(68,34,210,11,hero.hp/(float)MaxHeroLife,"bb3433");
@@ -153,5 +161,5 @@ public partial class Sanctuary
     }
 
     readonly string[] fadeInk={"09090ea0","09090e96","09090e8c","09090e82","09090e78","09090e6e","09090e64","09090e5a","09090e50","09090e46","09090e3c","09090e32","09090e28","09090e1e","09090e14","09090e0a"};
-    readonly string[] commands={"WASD    Mover     Espaço    Rolar","Esquerdo    Combo ou segure p/ forte","Direito    Defesa e parry","Q    Dardo de gelo","E    Raio místico","Tab    Alternar mira","F2    Trocar adversário","R    Reiniciar duelo","Esc    Sair","F1    Fechar ajuda"};
+    readonly string[] commands={"WASD    Mover     Espaço    Rolar","Esquerdo    Combo ou segure p/ forte","Direito    Defesa e parry","Q    Dardo de gelo","E    Raio místico","Tab    Alternar mira","F2    Trocar adversário","R    Reiniciar duelo","Esc    Sair","F3    Trilha de movimento"};
 }

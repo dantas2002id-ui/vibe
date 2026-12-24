@@ -6,6 +6,8 @@ Protótipo de combate 3D em uma floresta medieval, com câmera em terceira pesso
 
 ## Restaurar no Windows
 
+Para testar movimento sem combate, pressione F3 no duelo ou abra Trilha.cmd depois de compilar. F3 alterna entre modos e reinicia o duelo. Na trilha, WASD anda, o mouse gira a câmera, Shift esquerdo corre, Espaço rola, F salta e R volta ao início.
+
 Abra a raiz deste repositório pelo Unity Hub com Unity 6000.7.1f1. Aguarde a restauração dos pacotes e abra Assets/Scenes/SampleScene.unity. Use Play para jogar e F1 para ver os comandos.
 
 Para gerar Build/Cinza.exe, execute na raiz com o Editor fechado em PowerShell.
@@ -15,3 +17,26 @@ Para gerar Build/Cinza.exe, execute na raiz com o Editor fechado em PowerShell.
 ~~~
 
 A cena, o código, os shaders, as configurações, os pacotes declarados, as capturas e a documentação estão versionados. O executável, os caches e as ferramentas portáteis externas são locais. O Blender e game-dev são opcionais para editar arte e dispensáveis para compilar o jogo. Veja [ferramentas](Memory/TOOLKIT.md).
+
+## Errante e movimentação
+
+![Errante em guarda, com a nova gola e as mãos na espada](Captures/PerfilPele.jpg)
+
+- O Errante usa camisa de linho e colete. A [vista frontal](Captures/Pele.jpg) mostra o acabamento da pele e a união do pescoço com a gola e a mandíbula.
+- Na [corrida](Captures/Corrida.jpg), o tronco se inclina para a frente e o braço livre acompanha a passada. Na [rolagem](Captures/Rolagem.jpg), a malha do corpo determina o contato com o chão.
+- O Errante, o Sentinela e o soldado usam o mesmo cálculo de alcance para manter as mãos na espada. Na conjuração, a mão livre acompanha a carga e o disparo.
+- A [Trilha do Vale](Captures/Trilha.jpg) permite avaliar caminhada, corrida, curvas, saltos e esquivas sem inimigos.
+
+### Como conferir
+
+Depois de compilar, execute no PowerShell da raiz do projeto.
+
+~~~powershell
+New-Item -ItemType Directory -Force Logs | Out-Null
+Start-Process .\Build\Cinza.exe -ArgumentList "-cinzaTest -logFile `"$PWD/Logs/Test.log`"" -Wait
+Select-String 'GRIP samples|ROLL support|TRAIL regression|CINZA TEST' Logs/Test.log
+~~~
+
+A última execução passou nos testes de combate e trilha. Em 1.782 amostras de empunhadura e 232 poses de rolagem, os testes não detectaram separação das mãos do cabo nem das bordas do pescoço na precisão registrada. Ainda falta avaliar manualmente o retorno à guarda após mudanças bruscas de direção.
+
+Consulte o [histórico](Memory/SESSION_HISTORY.md), as [medições](Memory/OPTIMIZATION.md) e as [tarefas](Planning/TASKS.md). Os vídeos de prévia ficam fora do repositório.

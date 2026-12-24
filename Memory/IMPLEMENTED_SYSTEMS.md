@@ -23,3 +23,14 @@ Cena 3D renderizada a 360 linhas com filtro Point. Texturas procedurais de musgo
 
 ## HUD da Mata das Brumas
 Barras de vida e fôlego junto ao brasão, postura do chefe acima e do jogador abaixo. Selos de gelo e raio com tempo restante. F1 alterna lista de controles sem pausar a partida.
+
+Movimentação articulada com transferência de peso, flexão da passada, contrapeso da mão livre e poses distintas de gelo e raio. Os feitiços partem da mão esquerda, com compensação lateral na mira livre.
+
+Empunhadura de duas mãos com giro da lâmina, cortes diagonais alternados, golpe vertical e estocada. A mão esquerda se libera nas magias e na esquiva. O dano mantém a regra de distância, direção e janela temporal.
+
+Errante sem armadura, cabelo em mechas, cicatriz, camisa, colete, faixa e botas. A corrida desacopla o braço esquerdo da espada. Tronco e quadril giram em oposição na passada.
+Errante com malha flexível nos cotovelos, ombros e joelhos, mandíbula e maçãs do rosto remodeladas e detalhes faciais pixelados aderentes à pele.
+Trilha do Vale em F3 ou Trilha.cmd. WASD anda, Shift esquerdo corre, mouse gira a câmera, Espaço rola e F salta. R reinicia. F3 ou Esc retorna a um duelo reiniciado. Salto exclusivo da trilha.
+Rolagem com entrada pelo ombro e apoio no plano do piso. Corrida com avanço do quadril, inclinação do peito e recuperação do calcanhar. Alcance e invulnerabilidade preservados.
+Corrida com balanço longitudinal dos cotovelos e ombros mais baixos. Flexão do pescoço e da cabeça em pivôs encadeados na rolada.
+Errante com gola seguindo o peito, pele sombreada em paleta comum no rosto, tórax, pescoço e mãos, cotovelos com compressão interna, punhos afunilados e dedos modelados.

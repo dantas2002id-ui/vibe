@@ -72,3 +72,30 @@ Removidos ZIPs já extraídos de Blender e Node e tutorial padrão sem referênc
 
 ## Backup GitHub confirmado
 O primeiro envio para dantas2002id-ui/vibe, branch main, foi verificado com git ls-remote. O commit 121c0f0 contém 131 arquivos. O bundle local foi restaurado para conferência. Nas próximas entregas, verificar git status e o hash remoto após o envio.
+
+## Movimento e demonstração
+Apoio dos pés independente da rotação do tronco, balanço contralateral, impulso nos golpes e mão esquerda sincronizada à carga e ao disparo. Build/Cinza.exe recompilado. Logs/Test.log registrou CINZA TEST True, três acertos e esquiva lateral de 2,88 m em simulações a 30, 60, 90 e 144 Hz. Logs/Video.log confirmou a captura. Cinza-Movimento.mp4 local com 26 s em 720p e repetição a 0,5×. Avaliar em controle manual o apoio durante inversões e a mira livre de perto.
+
+## Espada e anatomia
+Novo manejo compartilhado entre Errante, Sentinela e soldado. Guarda e altura dos golpes ajustadas após revisão lateral. Logs/Test.log confirmou CINZA TEST True e GRIP com 1782 amostras, separação máxima abaixo de 0,001 e alcance local máximo 0,664. Cinza-Espadas.mp4 mostra câmera lateral e repetições. Avaliar transições manuais e possíveis interseções com armaduras.
+
+## Errante sem armadura
+Adaptada referência fornecida pelo jogador. Clavículas móveis, olhar compensado, bacia independente, joelhos articulados e mão livre na corrida. Build/Cinza.exe atualizado. Logs/Test.log confirmou CINZA TEST True, GRIP e RUN. Revisadas capturas de frente e de costas. Cinza-Errante.mp4 enviado ao Drive privado. Avaliar controle manual nas inversões bruscas e retorno à guarda.
+
+## Anatomia e rosto do Errante
+Substituídas junções redondas por malhas contínuas de braços e pernas e remodelada a face. Captures/Errante-Rosto.jpg e Captures/Errante-Corpo.jpg conferem a apresentação. Logs/Test.log confirmou CINZA TEST True, RUN e GRIP em 1782 poses. Errante-Detalhes.mp4 verificado e entregue no Drive privado. Avaliar dobras durante esquivas e execuções em jogo livre.
+
+## Trilha do Vale
+Construída trilha F3 sem combate, com marcha, corrida, viradas, rolagem e salto. Corrigida perda de velocidade a 30 Hz. Logs/Test.log confirmou TRAIL regression True e CINZA TEST True. Captures/Trilha.jpg e Cinza-Trilha.mp4, vídeo privado entregue pelo Drive. Avaliar resposta manual e curvas com câmera livre.
+
+## Rolagem pelo ombro e corrida
+Substituída a elevação artificial por apoio calculado na malha. Colete articulado na cintura e nova projeção do corpo em corrida. Logs/Test.log confirmou CINZA TEST True e TRAIL regression True. Captures/Rolagem.jpg e Captures/Corrida.jpg. Cinza-Corrida.mp4 entregue no Drive privado. Avaliar controle manual e transição para a guarda.
+
+## Corrida e conexão cervical
+Corrigidos o afastamento da cabeça e a abertura excessiva dos braços. Revisão lateral e traseira em Cinza-Bracos.mp4, entregue no Drive privado. Logs/Test.log confirmou TRAIL regression True e CINZA TEST True. Avaliar as transições manuais entre guarda e corrida.
+
+## Continuidade do modelo do Errante
+Pescoço deformável preso à mandíbula e ao gibão, gola acompanhando o peito, luz de pele unificada, ombros, cotovelos, mãos e cabo refinados. Logs/Test.log confirmou CINZA TEST True, TRAIL regression True e emendas sem afastamento mensurável. Captures/Pele.jpg e Captures/PerfilPele.jpg. Errante-Pele.mp4 validado e entregue no Drive privado. Próximo passo é avaliar manualmente as transições entre guarda, corrida e esquiva.
+
+## Backup do Errante e da Trilha do Vale
+Reunidos os avanços desde 2859358 no código, shaders, capturas e documentação. README.md inclui o procedimento de teste e as medições de empunhadura e emendas. Vídeos de demonstração permanecem fora do Git. Próxima revisão manual na transição de corrida para guarda.

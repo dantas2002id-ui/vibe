@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using System.Collections.Generic;
 
 public partial class Sanctuary
@@ -51,7 +51,12 @@ public partial class Sanctuary
         return Surface(parent,"Manto",V(0,1.4f,-.178f),key,pts,uv,faces);
     }
     void Dress(Fighter f,bool boss){
-        var t=f.body=Node(f.root,"Armadura",Vector3.zero);
+        var t=f.body=Node(f.root,boss?"Armadura":"Errante",Vector3.zero);
+        if(boss) DressKnight(f,t,boss);
+        else Wanderer(f,t);
+        EquipSword(f,t,boss);
+    }
+    void DressKnight(Fighter f,Transform t,bool boss){
         string plate=boss?BlackSteel:Steel, shade=boss?Iron:BlackSteel, cloth=boss?Wine:Azure;
         float bulk=boss?1.14f:1;
         // Quilted skirt, articulated waist, breastplate, gorget.
@@ -90,6 +95,11 @@ public partial class Sanctuary
                 Forge(t,p,.167f,.173f,Gold,-.063f,1,-.045f,1);
                 Box(t,p+V(0,-.015f,-.166f),Vector3.one*.03f,Gold);
             }
+            var glove=f.gloves[i]=Node(t,"Manopla",Vector3.zero);
+            Box(glove,Vector3.zero,V(.126f,.12f,.134f),Leather);
+            Box(glove,V(s*.047f,0,0),V(.058f,.13f,.142f),plate);
+            for(int j=-1;j<=1;j++) Box(glove,V(0,.055f,j*.042f),V(.119f,.034f,.032f),shade);
+            Box(glove,V(-s*.047f,.012f,.044f),V(.051f,.097f,.057f),Gold);
             var foot=f.feet[i]=Node(t,"Greva",V(s*.133f,.25f,0));
             Forge(foot,Vector3.zero,.091f,.101f,Iron,-.21f,.74f,-.11f,.83f,.096f,1,.19f,.82f);
             Forge(foot,V(0,.18f,.029f),.1f,.115f,plate,-.076f,.77f,0,1,.063f,.68f,.08f,0);
@@ -101,8 +111,11 @@ public partial class Sanctuary
             Forge(f.lower[i],Vector3.zero,.084f,.085f,Gold,.76f,.9f,.86f,.86f);
             Forge(f.lower[i],Vector3.zero,.075f,.08f,shade,.9f,1,1.18f,.94f,1.25f,0);
         }
+    }
+    void EquipSword(Fighter f,Transform t,bool boss){
         f.arm=Node(t,"Golpe",V(.23f,.87f,.08f));
-        Box(f.arm,V(0,0,.29f),V(.079f,.077f,.45f),Leather);
+        if(boss)Box(f.arm,V(0,0,.29f),V(.079f,.077f,.45f),Leather);
+        else Forge(f.arm,Vector3.zero,.03f,.03f,Leather,.065f,1.13f,.11f,1,.435f,1,.505f,1.14f).localRotation=Quaternion.Euler(90,0,0);
         Box(f.arm,V(0,0,.048f),Vector3.one*.105f,Gold);
         Box(f.arm,V(0,0,.505f),V(.444f,.065f,.066f),Gold);
         Box(f.arm,V(0,0,.524f),V(.156f,.095f,.142f),Iron);
@@ -116,17 +129,72 @@ public partial class Sanctuary
         link.localPosition=start;link.localRotation=Quaternion.FromToRotation(Vector3.up,d);
         link.localScale=V(1,Mathf.Max(.01f,d.magnitude),1);
     }
+    readonly Vector3[] elbows=new Vector3[2];
     void Articulate(Fighter f,int i,float side,float stride,float tuck){
-        var shoulder=V(side*.305f,1.246f,0);
+        var shoulder=Shoulder(f,side);
         Vector3 grip=f.arm.localPosition+f.arm.localRotation*V(0,0,i==1?.365f:.168f);
-        bool paired=f.move==Move.Heavy||f.move==Move.Punish||f.move==Move.Execute||f.move==Move.Block;
-        if(i==0&&!paired) grip=IsSpell(f.move)?V(-.41f,1.26f,.52f):V(-.33f,.865f+tuck*.24f,.147f+stride*.13f);
+        if(i==0){
+            Vector3 free=V(-.335f-.04f*Mathf.Abs(stride),.865f+tuck*.24f+.09f*Mathf.Abs(stride),.147f-stride*.22f);
+            if(IsSpell(f.move)){
+                float t=f.age-Windup(f.move);
+                float reach=Ease(f.age/.105f)*(1-Ease((t-(f.move==Move.Ice?.025f:.225f))/.16f));
+                free=Vector3.Lerp(free,f.body.InverseTransformPoint(Palm-f.root.forward*.085f),reach);
+            }
+            if(!TwoHands(f))grip=free;
+            if(f==hero&&f.move==Move.Idle){
+                float run=Running(f);
+                float arc=stride*Vector3.Dot(f.velocity,f.root.forward)/4.6f;
+                float across=Vector3.Dot(f.velocity,f.root.right)/4.6f;
+                var swing=V(-.338f-.112f*Mathf.Abs(across),.824f+.144f*arc+.045f*stride,.09f+.295f*arc-.08f*stride*across);
+                grip=Vector3.Lerp(grip,swing,run);
+            }
+            if(!TwoHands(f)&&f.age<f.blendTime&&f.previousHand!=Vector3.zero)
+                grip=Vector3.Lerp(f.previousHand,grip,Ease(f.age/f.blendTime));
+            f.freeHand=grip;
+        }
+        float swingPhase=-side*stride;
+        float pump=f==hero&&f.move==Move.Idle?(onTrail?(1-air)*(1-crouch):i==0&&!leftDown?1:0)*Ease((f.velocity.magnitude-1.25f)/3.35f):0;
+        Vector3 drivenElbow=shoulder,drivenHand=shoulder;
+        if(pump>0){
+            // Swing about the lateral axis of the chest. Elbow stays alongside the ribs.
+            float lag=side*Mathf.Cos(f.step);
+            float upper=3-42*swingPhase;
+            float fore=upper-94-9*swingPhase+6*lag;
+            drivenElbow=shoulder+Quaternion.Euler(upper,0,side*7)*Vector3.down*.34f;
+            drivenHand=drivenElbow+Quaternion.Euler(fore,-side*9,0)*Vector3.down*.34f;
+        }
+        if(onTrail&&f==hero){
+            float swing=swingPhase;
+            Vector3 open=V(side*(.321f+.081f*air),.688f+.126f*Mathf.Abs(stride)+.145f*swing,.061f+.354f*swing);
+            open+=V(side*.09f*crouch,.16f*crouch,-.22f*crouch);
+            open=Vector3.Lerp(open,V(side*.47f,side>0?1.04f:1.41f,-side*.39f),air);
+            grip=Vector3.Lerp(open,V(side*.141f,1.078f,.382f),tuck);
+            grip=shoulder+Vector3.ClampMagnitude(grip-shoulder,.663f);
+        }
         Vector3 axis=grip-shoulder;
         Vector3 bend=Vector3.ProjectOnPlane(V(side*.56f,-1,-.58f),axis).normalized;
-        Vector3 elbow=(shoulder+grip)*.5f+bend*Mathf.Sqrt(Mathf.Max(.003f,.1024f-axis.sqrMagnitude*.25f));
+        if(tuck>0){
+            var fold=Vector3.ProjectOnPlane(V(side*.32f,-1,.52f),axis).normalized;
+            bend=Vector3.Slerp(bend,fold,tuck);
+        }
+        Vector3 elbow=(shoulder+grip)*.5f+bend*Mathf.Sqrt(Mathf.Max(.003f,.1156f-axis.sqrMagnitude*.25f));
+        if(pump>0){
+            // Interpolate bone directions rather than shortening the bones at gait changes.
+            Vector3 forearm=Vector3.Slerp(grip-elbow,drivenHand-drivenElbow,pump);
+            elbow=shoulder+Vector3.Slerp(elbow-shoulder,drivenElbow-shoulder,pump);
+            grip=elbow+forearm;
+        }
+        f.gloves[i].localPosition=grip;
+        var handPose=onTrail?Quaternion.Euler(65,-side*15,0):i==0&&!TwoHands(f)?Quaternion.Euler(10,0,30):f.arm.localRotation;
+        f.gloves[i].localRotation=Quaternion.Slerp(handPose,Quaternion.Euler(84-35*swingPhase,0,-side*12),pump);
+        if(i==0)f.freeHand=grip;
+        if(f==hero){
+            elbows[i]=elbow;
+            Sleeve(i,side,shoulder,elbow,grip);
+            Leg(f,i,side);
+            return;
+        }
         Join(f.upper[i],shoulder,elbow);Join(f.lower[i],elbow,grip);
         Join(f.thighs[i],f.feet[i].localPosition+f.feet[i].localRotation*V(0,.18f,0),V(side*.124f,.865f,0));
     }
 }
-
-

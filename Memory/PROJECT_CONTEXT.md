@@ -4,3 +4,5 @@ Cinza é o nome provisório. Primeiro protótipo para Windows com combate soulsl
 
 A raiz é esta pasta. Consulte [tarefas](../Planning/TASKS.md) e [propostas](../Planning/ROADMAP.md). Context7, Linear e Supabase estão disponíveis, sem backend escolhido nem projeto remoto associado.
 
+
+O Errante usa camisa e colete sem armadura. F3 alterna entre duelo e Trilha do Vale. O README reúne capturas e comandos de teste.

@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using System.Collections;
 
 public partial class Sanctuary
@@ -11,6 +11,87 @@ public partial class Sanctuary
         System.IO.Directory.CreateDirectory(folder);
         ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(folder,name+".png"));
         yield return new WaitForSeconds(.23f);
+    }
+    bool CheckContact(){
+        ResetFight();
+        bool passed=true;
+        foreach(var direction in new[]{right,forward,-right,-forward}){
+        ResetFight();
+        hero.StartMove(Move.Roll);
+        hero.rollDir=direction;
+        float minimum=10,maximum=0,socketError=0;
+        float seamError=0;
+        int contact=0;
+        for(int j=1;j<=58;j++){
+            hero.age=j/120f;
+            Pose(hero);
+            socketError=Mathf.Max(socketError,Vector3.Distance(skull.position,neck.TransformPoint(Vector3.up*.117f)));
+            for(int k=0;k<NeckSides;k++){
+                Vector3 collar=jacket.TransformPoint(ribs[ribs.Length-NeckSides-1+k]);
+                Vector3 chin=skull.TransformPoint(jawLine[k]);
+                seamError=Mathf.Max(seamError,Vector3.Distance(collar,throat.TransformPoint(neckPoints[k])));
+                seamError=Mathf.Max(seamError,Vector3.Distance(chin,throat.TransformPoint(neckPoints[neckPoints.Length-NeckSides+k])));
+            }
+            if(j>=12&&j<=47){
+                maximum=Mathf.Max(maximum,Mathf.Abs(lowestRoll));
+                minimum=Mathf.Min(minimum,backGap);
+                if(backGap<.02f)contact++;
+            }
+        }
+        Debug.Log($"ROLL support={maximum:F4} backMin={minimum:F4} contactSamples={contact} neckError={socketError:F5} seam={seamError:F6}");
+        passed&=seamError<.00001f&&socketError<.0001f&&maximum<.01f&&minimum<.02f&&contact>=2;
+        }
+        return passed;
+    }
+    bool CheckRun(){
+        common=false;ResetFight();
+        float clearance=10, counter=0,arc=0;
+        for(int i=0;i<96;i++){
+            hero.step=i*Mathf.PI/24;
+            hero.velocity=4.6f*(i<48?right:forward);
+            Pose(hero);
+            clearance=Mathf.Min(clearance,hero.arm.TransformPoint(Vector3.forward*1.91f).y);
+            if(i<48){
+                var hand=hero.gloves[0].position-hero.gloves[1].position;
+                counter+=Vector3.Dot(hand,right)*Mathf.Sin(hero.step)/48;
+                arc=Mathf.Max(arc,Quaternion.Angle(hero.body.rotation,hipsRig.rotation));
+            }
+        }
+        Debug.Log($"RUN clearance={clearance:F3} counter={counter:F3} torso={arc:F2}");
+        return counter>.09f&&clearance>0&&arc>12;
+    }
+    bool CheckGrips(){
+        float error=0,reach=0,alignment=1;
+        int samples=0;
+        foreach(bool soldier in new[]{false,true}){
+            common=soldier;
+            ResetFight();
+            foreach(var fighter in new[]{hero,guard}){
+                var moves=fighter==hero?new[]{Move.Light,Move.Light,Move.Light,Move.Heavy}:new[]{Move.Heavy,Move.Thrust,Move.Flurry,Move.Rush};
+                combo=0;
+                foreach(var move in moves){
+                    if(move==Move.Light)combo++;
+                    for(pulse=0;pulse<(move==Move.Flurry?4:1);pulse++){
+                        fighter.StartMove(move);
+                        var timing=Stats(fighter);
+                        for(int j=0;j<=80;j++){
+                            fighter.age=j<=40?timing.wind*j/40:timing.wind+(timing.active+timing.recovery)*(j-40)/40;
+                            Pose(fighter);
+                            if(j==40)alignment=Mathf.Min(alignment,Vector3.Dot(fighter.arm.forward,fighter.root.forward));
+                            for(int i=0;i<2;i++){
+                                var hand=fighter.gloves[i];
+                                error=Mathf.Max(error,Vector3.Distance(hand.position,fighter.arm.TransformPoint(Vector3.forward*(i==0?.168f:.365f))));
+                                reach=Mathf.Max(reach,Vector3.Distance(hand.localPosition,Shoulder(fighter,i*2-1)));
+                            }
+                            samples++;
+                        }
+                        if(move!=Move.Flurry)break;
+                    }
+                }
+            }
+        }
+        Debug.Log($"GRIP samples={samples} gap={error:F6} reach={reach:F4} alignment={alignment:F3}");
+        return error<.001f&&reach<.68f&&alignment>.94f;
     }
     IEnumerator Check(){
         checking=true;
@@ -183,6 +264,10 @@ public partial class Sanctuary
         ok &= hero.hp==0&&ShowingFinish;
         for(int i=0;i<140;i++) FinishFall(.01f);
         ok &= !ShowingFinish;
+        ok &= CheckGrips();
+        ok &= CheckRun();
+        ok &= CheckContact();
+        ok &= TrailCheck();
         Debug.Log("CINZA TEST "+ok); Application.Quit(ok?0:1);
     }
 
@@ -508,19 +593,3 @@ public partial class Sanctuary
         return reverse<=10&&carry>.15f&&carry<.4f&&hits==3&&peakTurn<25&&guard.hp==EnemyLife-80&&stamina==46;
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

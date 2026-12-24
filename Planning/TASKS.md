@@ -31,3 +31,13 @@
 - [ ] Conferir a leitura da ajuda em F1 durante partida manual.
 - [x] Organizar capturas, remover instaladores redundantes e tutorial, testar e preparar cópia versionada do projeto Unity.
 - [x] Enviar o projeto ao GitHub e conferir o commit remoto com a cópia local.
+- [x] Refinar passada, golpes e magia e gravar demonstração em MP4.
+- [ ] Conferir em jogo manual apoio dos pés durante inversões e disparos próximos com mira livre.
+- [x] Corrigir pegada e arcos da espada nos três modelos e validar em vídeo e em testes de pose.
+- [x] Adaptar o Errante sem armadura e validar passada, rotação do tronco e empunhadura.
+- [x] Refinar anatomia e textura facial do protagonista e testar em movimento.
+- [x] Criar e gravar a trilha sem combate com caminhada, corrida, viradas, rolamentos e saltos.
+- [x] Aterrar a rolagem, ajustar projeção da corrida e refazer o tronco com flexão na cintura.
+- [x] Ajustar ombros e cotovelos na corrida e prender a cabeça ao pescoço na rolada.
+- [x] Integrar pescoço, gola, pele e articulações do Errante mantendo a movimentação validada.
+- [x] Documentar a revisão do Errante e da Trilha do Vale com capturas e testes reproduzíveis.
