@@ -30,3 +30,4 @@
 - [x] Integrar HUD medieval, ícones e ajuda por F1 e testar o duelo na versão Windows.
 - [ ] Conferir a leitura da ajuda em F1 durante partida manual.
 - [x] Organizar capturas, remover instaladores redundantes e tutorial, testar e preparar cópia versionada do projeto Unity.
+- [x] Enviar o projeto ao GitHub e conferir o commit remoto com a cópia local.

@@ -69,3 +69,6 @@ Assets/Display.cs recebeu brasão, molduras, tipografia, ícones de magia e mira
 
 ## 2026-12-24 — Organização e versionamento
 Removidos ZIPs já extraídos de Blender e Node e tutorial padrão sem referências. Captures/ reúne os PNGs e recebe as novas capturas de Assets/DuelChecks.cs. Build/Cinza.exe recompilado e Logs/visible.log confirmou CINZA TEST True. README.md orienta restauração. Git inicializado na raiz deste jogo, sem caches, binários gerados ou preferências pessoais. Confirmar o hash no GitHub após envio.
+
+## Backup GitHub confirmado
+O primeiro envio para dantas2002id-ui/vibe, branch main, foi verificado com git ls-remote. O commit 121c0f0 contém 131 arquivos. O bundle local foi restaurado para conferência. Nas próximas entregas, verificar git status e o hash remoto após o envio.
