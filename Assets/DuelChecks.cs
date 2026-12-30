@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using System.Collections;
 
 public partial class Sanctuary
@@ -43,6 +43,78 @@ public partial class Sanctuary
         }
         return passed;
     }
+    bool CheckDrive(){
+        common=false;ResetFight();
+        float drift=0;
+        Vector3 footStart=Vector3.zero;
+        guard.velocity=guard.root.forward*2.12f;
+        for(int j=0;j<=24;j++){
+            float distance=.31f*j/24;
+            guard.step=.5f*Mathf.PI+distance*3.9f;
+            guard.pos=right*(2.65f-distance);
+            Pose(guard);
+            var heel=guard.feet[1].TransformPoint(V(0,-.245f,-.114f));
+            if(j==0)footStart=heel;
+            drift=Mathf.Max(drift,Vector3.Distance(heel,footStart));
+        }
+        ResetFight();BeginStrike(Move.Rush);
+        float airGap=0,lowest=10,loading=0,rise=0;
+        for(int j=1;j<=100;j++){
+            guard.age=j*.01f;
+            guard.pos=right*(2.65f-RushDistance(guard.age));
+            Pose(guard);
+            float contact=10;
+            foreach(var foot in guard.feet){
+                contact=Mathf.Min(contact,foot.TransformPoint(V(0,-.245f,-.114f)).y);
+                contact=Mathf.Min(contact,foot.TransformPoint(V(0,-.245f,.204f)).y);
+            }
+            lowest=Mathf.Min(lowest,contact);
+            if(j>=42&&j<=57)airGap=Mathf.Max(airGap,contact);
+            float hip=guard.body.TransformPoint(Vector3.up*.84f).y;
+            if(j==27)loading=hip;
+            if(j==46)rise=hip-loading;
+        }
+        Debug.Log($"DRIVE drift={drift:F5} clearance={airGap:F3} minimum={lowest:F3} rise={rise:F3}");
+        ResetFight();
+        float slide=0;
+        foreach(float distance in new[]{5.3f,3.86f}){
+            ResetFight();hero.pos=-right*distance*.5f;guard.pos=right*distance*.5f;
+            BeginStrike(Move.Rush);
+            for(int j=1;j<=90;j++){
+                AdvanceDuel(Vector3.zero,right,.01f);
+                Pose(guard);
+                var heel=guard.feet[0].TransformPoint(V(0,-.245f,-.114f));
+                if(j==65)footStart=heel;
+                if(j>65)slide=Mathf.Max(slide,Vector3.Distance(heel,footStart));
+            }
+        }
+        Debug.Log($"RUSH landing drift={slide:F5}");
+        ResetFight();
+        return slide<.003f&&drift<.002f&&airGap>.08f&&lowest>-.01f&&rise>.15f;
+    }
+    bool CheckArmor(){
+        float gap=0,turn=0,shoulderTravel=0;
+        foreach(bool soldier in new[]{false,true}){
+            common=soldier;ResetFight();
+            foreach(float speed in new[]{2.12f,3.74f}){
+                guard.velocity=guard.root.forward*speed;
+                for(int j=0;j<64;j++){
+                    guard.step=j*Mathf.PI/32;
+                    Pose(guard);
+                    turn=Mathf.Max(turn,Quaternion.Angle(armorHip.rotation,guard.body.rotation));
+                    shoulderTravel=Mathf.Max(shoulderTravel,Mathf.Abs(guardShoulders[0].z));
+                    for(int i=0;i<2;i++){
+                        Vector3 ankle=guard.feet[i].TransformPoint(Vector3.down*.137f);
+                        gap=Mathf.Max(gap,Vector3.Distance(ankle,greaves[i].TransformPoint(Vector3.down*.137f)));
+                        gap=Mathf.Max(gap,Vector3.Distance(guard.thighs[i].position,greaves[i].TransformPoint(Vector3.up*.18f)));
+                    }
+                }
+            }
+        }
+        common=false;ResetFight();
+        Debug.Log($"ARMOR poses=256 gap={gap:F6} hips={turn:F2} shoulder={shoulderTravel:F3}");
+        return gap<.0001f&&turn>4&&shoulderTravel>.01f;
+    }
     bool CheckRun(){
         common=false;ResetFight();
         float clearance=10, counter=0,arc=0;
@@ -67,6 +139,8 @@ public partial class Sanctuary
             common=soldier;
             ResetFight();
             foreach(var fighter in new[]{hero,guard}){
+                // An unarmed troll has independent fists. Validate those in CheckBrawl.
+                if(fighter==guard&&!soldier)continue;
                 var moves=fighter==hero?new[]{Move.Light,Move.Light,Move.Light,Move.Heavy}:new[]{Move.Heavy,Move.Thrust,Move.Flurry,Move.Rush};
                 combo=0;
                 foreach(var move in moves){
@@ -265,6 +339,10 @@ public partial class Sanctuary
         for(int i=0;i<140;i++) FinishFall(.01f);
         ok &= !ShowingFinish;
         ok &= CheckGrips();
+        ok &= CheckArmor();
+        ok &= CheckTroll();
+        ok &= CheckBrawl();
+        ok &= CheckDrive();
         ok &= CheckRun();
         ok &= CheckContact();
         ok &= TrailCheck();

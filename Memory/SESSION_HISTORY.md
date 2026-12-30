@@ -99,3 +99,149 @@ Pescoço deformável preso à mandíbula e ao gibão, gola acompanhando o peito,
 
 ## Backup do Errante e da Trilha do Vale
 Reunidos os avanços desde 2859358 no código, shaders, capturas e documentação. README.md inclui o procedimento de teste e as medições de empunhadura e emendas. Vídeos de demonstração permanecem fora do Git. Próxima revisão manual na transição de corrida para guarda.
+
+## Tecidos e armadura articulada
+Refinados linho, couro, faixa, cota de malha e aço. Sentinela e soldado compartilham cálculos de postura corporal, passada e joelho com o Errante. Logs/Test.log confirmou CINZA TEST True e TRAIL regression True. Captures/Linho.jpg, Captures/Armadura.jpg e Captures/Passada-Sentinela.jpg registram a revisão. Cinza-Armadura.mp4 entregue no Drive privado. Avaliar sobreposições de placas durante execuções e mudanças de direção em controle manual.
+
+## Passada e impulso do Sentinela
+Corrigidos apoio e balanço na caminhada de ambos os inimigos. Avanço do Sentinela com carga, impulso, suspensão e aterrissagem em distância variável. Logs/Test.log confirmou CINZA TEST True e TRAIL regression True. Captures/Impulso.jpg e Captures/Apoio.jpg. Cinza-Impulso.mp4 conferido no Drive privado. Próxima avaliação manual em curvas e contra esquivas laterais.
+
+## Troll da Mata
+Chefe de teste sem armadura com pele contínua. Ajustadas as clavículas, os cotovelos e a guarda em curta distância. Logs/Test.log confirmou CINZA TEST True, TRAIL regression True e 96 poses sem desconexão. Captures/Troll.jpg e Captures/Troll-Passada.jpg. Cinza-Troll.mp4 entregue no Drive privado. Avaliar articulações em controle manual e a trajetória da lâmina no contato.
+
+## Troll de punhos nus
+Ataques e execução sem arma, com defesa pelos antebraços, postura inclinada e pausas menores. O soldado segue armado. Referências de comportamento em D&D Basic Rules 2014 e Valheim. Logs/Test.log confirmou CINZA TEST True, TRAIL regression True e quatro contatos e defesas perfeitas no combo. Captures/Troll-Punhos.jpg e Captures/Troll-Esmagamento.jpg. Cinza-Punhos.mp4 conferido no Drive privado. Avaliar a legibilidade do último golpe e o ritmo em jogo manual.
+
+## Transições das mãos e apoio na execução
+O troll parte da pose anterior nos ataques, abre o recuo do punho e firma o pé antes de esmagar. Logs/Test.log confirmou CINZA TEST True, TRAIL regression True e quatro parries sem dano. Captures/Troll-Passo.jpg e Captures/Troll-Apoio.jpg. Cinza-Apoio.mp4 enviado e verificado no Drive privado. Próxima avaliação manual em curvas e interrupções.
+
+## Estudo de realismo e limpeza
+Versão experimental com F4, nova cabeça, texturas geradas, mechas, fogo, magias e ajustes de movimento. Logs/StudyTest.log confirmou CINZA TEST True. Avaliar perfis, escala do corpo e desempenho no PC. Removidos os 14 MP4 locais e enviadas as 14 cópias do Drive à lixeira a pedido do usuário. Registros anteriores de vídeos são históricos. Não enviar novas prévias sem pedido.
+
+## Pesquisa técnica | 26/12/2026
+Auditoria e fase 1 inicial em Docs/TechnicalResearch/00_ResearchIndex.md. Nove instalações conferidas nas duas bibliotecas em leitura. Relatórios 18 e 19 registram builds, formatos e marcadores. Estudos 02–05 comparam as referências com o duelo e separam hipóteses. Sem alterações de gameplay nem execução dos jogos. Próximo passo em 17_ResearchProgress.md, observações cronometradas antes de ajustes.
+
+## Fase 1 · segunda rodada | 26/12/2026
+Instalado Smithbox portátil 3.0.0 em Tools/Smithbox-3.0.0, ignorado pelo Git. Somente leitura de esquemas e marcadores, sem iniciar editor ou jogos. Docs/TechnicalResearch/20_Phase1Evidence.md reproduzido. Capítulos 21–25 registram curvas de movimento, contato, defesa bilateral, comportamento de três chefes e fontes. Próximo passo em 17_ResearchProgress.md. Nenhum ajuste de gameplay.
+
+## Fase 1 · terceira rodada | 26/12/2026
+Docs/TechnicalResearch/26_Smithbox_Measurements.md reproduzido com MeasurePhase1.ps1. Somente catálogos da ferramenta, sem valores locais de pacotes. Capítulos 27–28 distinguem medidas publicadas, cálculo e ensaios pendentes. Nenhuma execução dos jogos ou edição do gameplay. Retomar em Docs/TechnicalResearch/17_ResearchProgress.md.
+
+## Fase 1 · parâmetros originais consultados | 26/12/2026
+Docs/TechnicalResearch/29_DS3_Editor.md e 30_Sekiro_Editor.md registram consultas pelo módulo do editor Smithbox, com Oodle original do Sekiro em memória autorizada. Síntese em 31_EditorFindings.md e reprodução em 32_EditorMethod.md. Duas execuções iguais e 205 arquivos estáveis, incluindo 27 hashes de pacotes. Sem gameplay alterado. Próxima evidência em execução para diferenciar evento programado de contato real.
+
+## Fase 1 · Decisões de Sekiro e partidas públicas
+
+Docs/TechnicalResearch/33_BossEvidence.md a 35_PublicCombat.md. Dez objetivos em quatro mapas e quatro clipes públicos. Cinco intervalos de Tomoe não distinguem 3028 de 8603. Sem abrir Steam ou Sekiro ou modificar o jogo. Inventários iguais em 205 arquivos, incluindo 27 hashes. Próximo passo é comparar oportunidades equivalentes em lutas completas.
+
+## Fase 1 · Lutas completas e ambiente
+Docs/TechnicalResearch/36_FullFights.md compara duas partidas de Genichiro e uma do Grande Shinobi por amostragem. Sem taxa causal de deflexão ou repetição. Docs/DevelopmentEnvironment/Audit.md registra Blender portátil e URP, sem humanoide importado comprovado. Só documentação. Próximo passo de pesquisa é anotar oportunidades contínuas com defensor identificável.
+
+## Laboratório humanoide
+Checkpoint ../Cinza-preRig.tar antes da instalação. MPFB 2.0.18, OptiX, Material Maker 1.8 e seis pacotes UPM. Reconstrução de Assets/CharacterLab/Lab.unity passou em Play Mode com 4 estados, 710 consultas de piso e 76 amostras de mão. Ver Docs/DevelopmentEnvironment/ValidationResults.md. Próxima etapa proposta é comparar apoio dos pés e contato com arma antes de qualquer migração.
+
+## FieldLab | estudo anatômico
+Checkpoint ../Cinza-preAnatomy.tar. Assets/FieldLab/Field.unity mantém o combate separado. Comparação de pesos, corretivos e 28 amostras em CharacterSkinning.md e CharacterValidation.md. Teste passou com 11 corretivos e apoio entre −1,4 e 1,9 mm nas dez medições. Próxima proposta é validar movimento contínuo e grip com o controlador real em duplicata da cena.
+
+## Pesquisa de duelos e retomada
+RESEARCH PASS. Auditoria, 24 raízes, 104 sequências e arena em Docs/TechnicalResearch/ResearchProgress.md. Continuar diagnóstico de 72 e Isshin. Sem migração ou publicação.
+
+## Contato da espada e cautela
+Arena aprovada em Play Mode. Fronteira de 72%, defesa, Isshin e catálogo de armas medidos. Ver Docs/TechnicalResearch/ComparativeResults/Contact.md. Próximo ensaio de varredura e alvo móvel em duplicata. Sem migração.
+
+Alvos móveis concluídos. RESEARCH PASS e CONTACT PASS. A direção esférica preservou 175/175 contatos móveis por frequência, com uma antecipação de 4,16 ms. Próximo teste usa integração independente e giro. Ver Docs/TechnicalResearch/ComparativeResults/Contact.md.
+
+Pausa e defesa testadas em 288 pares de ataque e 576 sequências de troll. RESEARCH PASS. Próximo controle usa relógio externo para os mesmos comandos de guarda durante pausa. Detalhes em Docs/TechnicalResearch/ComparativeResults/Contact.md.
+
+Relógio externo verificado em 2040 execuções. Controles preservaram o quadro de impacto em 408/408 pares. Scripts e limites em Docs/TechnicalResearch/ComparativeResults/Contact.md. Continuar com cadência irregular e fila.
+
+Fila e cancelamento concluídos em 10080 e 2592 ensaios. Proposta de comparar 210 ms ao sair de ataque leve. Ver Docs/TechnicalResearch/ComparativeResults/Contact.md. Sem produção.
+
+Ensaio jogável de recuperação na ResearchArena, teclas 4/5/6, Espaço e 0. 1098 ensaios, RESEARCH PASS, CONTACT PASS e ARENA PASS. Instruções em Docs/TechnicalResearch/Experiments/Arena.md. Pendente julgamento humano. Próximo passo técnico é quantificar apoio e deslize do FieldLab.
+
+Percurso contínuo e rota de combate em duplicata. Ver Docs/TechnicalResearch/Experiments/Support.md e ComparativeResults/Support.csv. Pendente análise de juntas e pés no ar.
+
+FieldLab em duplicata com rota real e balanço. Resultados em Docs/TechnicalResearch/Experiments/Support.md. Pouso melhorou. Pico de joelho a 120 Hz e distância entre superfícies continuam pendentes. Sem migração. Segue estudo de material.
+
+Cena Surface isolada e aprovada, 288 amostras e 12 capturas. Resultados em Docs/TechnicalResearch/Experiments/Surface.md. GPU não medida. Próxima tarefa é inverter a ordem das capturas e testar VFX em movimento.
+
+## Retomada após teste de ordem
+Revisão conjunta SESSION PASS. 12 capturas URP idênticas em ordem inversa. Próximo experimento de oclusão com rastro e faísca no cenário isolado. Ver Docs/TechnicalResearch/ResearchProgress.md no topo. Não migrar protótipos. Sem publicação.
+
+Verificação final SESSION PASS com limites para velocidade do tornozelo, penetração, deriva da raiz e igualdade das imagens. Cópia local parcial em Docs/TechnicalResearch/Checkpoints/Arena-Field-Surface.zip com 106 entradas de evidência, cenas e scripts selecionados. Não substitui o projeto e seus arquivos meta. Abrir Docs/TechnicalResearch/ResearchProgress.md pelo início.
+
+Efeitos na arena concluídos em seis cenários. EFFECT PASS e auditoria de 1458 renderizações em Docs/TechnicalResearch/Experiments/Effects.md. Próximo estudo de V Rising, sem ativar progressão.
+
+AbilityLab isolado, ABILITY PASS 34. Resultados em Docs/TechnicalResearch/Experiments/Abilities.md. Sem pacote ECS ou progressão real. Próximo estudo de relações espaciais de Skyrim.
+
+Skyrim e capela experimental em Docs/TechnicalResearch/Experiments/World.md. CROSSING PASS, 201 posições e áudio sintético medido. Próximo estudo Hades II e contrato futuro de diálogos.
+
+Hades II e contrato futuro documentados em Docs/TechnicalResearch/Experiments/Dialogue.md. DIALOGUE PASS 9. Nenhum save ou personagem real criado. Retomar prioridade de joelhos e viradas no FieldLab.
+
+FieldLab em Assets/FieldLab e Assets/Editor/FieldSlip.cs. Docs/TechnicalResearch/Experiments/Flex.md registra arco de giro, alvo de mão livre e separação de solas e botas a 30, 60 e 120 Hz nos dois sentidos. VerifyCurrent.ps1 passou com os seis ensaios. A instrumentação seguinte detectou alcance excedido na inversão lateral. Continuar por AimAudit.cjs. Nada migrado para o jogo.
+
+## Retomada — movimento e verificação em cópia independente
+
+O ponto atual é Docs/TechnicalResearch/ResearchProgress.md. Em Unity, usar Cinza → Comparar movimento. Foram testadas a rota direta e a refletida a 30, 60 e 120 Hz e três prévias incluindo câmera lenta. A última transferência de peso eliminou o excesso de alcance da perna na amostra e reduziu o erro máximo de 102,031 para 0,007 mm. Nenhuma mudança promovida ao duelo jogável. Docs/TechnicalResearch/VerifyCurrent.ps1 passou no projeto e na extração de Docs/TechnicalResearch/Checkpoints/FieldReview.zip em Logs/ReviewReplay. Hash conferido. O pacote de auditoria preserva medições e fontes selecionadas, sem repositório completo. Não houve publicação.
+
+Continuar pela assimetria e aceleração do quadril em 6,078 s na rota espelhada a 120 Hz. Ler Docs/TechnicalResearch/Experiments/Flex.md e ComparativeResults/Hip.csv dentro da pesquisa. Separar pose original, compensação vertical e deslocamento de carga. Manter a conferência de alcance, deslizamento e folga de botas a cada ajuste. Depois validar controle livre e piso irregular.
+Após o pacote FieldReview, LoadBreakdown.cjs em Docs/TechnicalResearch mediu +2,243 m/s de velocidade lateral de base nos dois sentidos em 6,0783 s. No espelhado a diferença adicional é +1,083 m/s. No direto é −1,309. Ver a última seção de Experiments/Flex.md. Próximo teste isola o movimento lateral recebido antes de LoadShift. Preservar lado dominante e validar os dois sentidos.
+FieldLab, correção lateral medida nos dois sentidos e em três frequências. Pico no cruzamento a 120 Hz de 2,408 para 1,660 m/s no direto e de 3,562 para 2,109 m/s no espelhado. A 30 Hz o pico anterior foi preservado. Resultados em Docs/TechnicalResearch/Experiments/Lateral.md. Ensaio de piso irregular em andamento, sem promoção ao jogo.
+Trilha livre em Cinza → Comparar movimento e comparação de parry por teclas 1, 2 e 3 na ResearchArena. Ver Docs/TechnicalResearch/Experiments/FieldFree.md e Protection.md. Tabelas de alcance, piso, defesa e parry conferidas. Não houve alteração do duelo principal. Pendente comprovação humana dos controles.
+
+## Retomada — validação de chefes
+
+Leitura do Smithbox em modo de consulta. Docs/TechnicalResearch/Experiments/GuardVariants.md separa restrição de defesa, reação e recuo. Sete animações ainda sem ligação direta completa. Na arena isolada, a hipótese de ampliar apenas a primeira intenção do troll reduziu repetições em 142 de 2560 oportunidades de uma segunda grade. Os mesmos 41 casos de recuo ficaram sem ataque em três segundos. A espera média aumentou 29,89 ms. Métodos DuelResearch.Pursuit e Holdout, análise em Docs/TechnicalResearch/Experiments/Pursuit.md.
+
+A próxima investigação é validar a proposta 7 em lutas completas e comparar a pressão após três magias. Instruções em Docs/TechnicalResearch/ResearchProgress.md. Nenhuma migração para a IA principal, nenhuma publicação. O pacote local de auditoria é Docs/TechnicalResearch/Checkpoints/PursuitReview.zip.
+
+## 2026-12-28 — Perseguição em lutas completas
+
+A regra 7 não manteve a vantagem no duelo completo. 2.752 lutas e mais 1.536 simulações sincronizadas, com CSV idêntico ao repetir a bateria sincronizada. A regra 16 preservou o primeiro ataque e reduziu de 70 para 60 as repetições contra recuo, com duas mortes adicionais. Propostas somente no editor. Ver Docs/TechnicalResearch/Experiments/Encounters.md e Docs/TechnicalResearch/ResearchProgress.md. Retomar apoio no piso e joelho em FieldFree.
+
+## 2026-12-28 — Apoio em viradas e prazo da IA
+
+Experimentos isolados em Docs/TechnicalResearch/Experiments/Support.md, Alternate.md e Boundary.md. Margin eliminou intervalos sem folga confirmada no roteiro alternativo em 30, 60 e 120 Hz. Folga inferior a 1 mm, aceleração a 120 Hz e deslocamento a 30 Hz ainda preocupam. Próximo passo em Docs/TechnicalResearch/ResearchProgress.md. Verificar em percurso espelhado e testar com controle humano antes de integrar. Retomada local em Docs/TechnicalResearch/Checkpoints/SupportReview.zip. Sem publicação.
+
+## 2026-12-28 — Validação com comandos invertidos
+
+Sem recalibrar Margin, as entradas invertidas tiveram 4, 10 e 10 intervalos sem separação confirmada no controle e zero nas três frequências com a proposta. Folga mínima de 0,118 mm a 60 Hz. Soma piorou 6,046 mm nessa frequência. Preservar os resultados. Ver Docs/TechnicalResearch/Experiments/Alternate.md e Docs/TechnicalResearch/ResearchProgress.md. Pacote ReverseReview.zip em Docs/TechnicalResearch/Checkpoints. Sem alteração da política do jogo.
+ReverseReview extraído e validado com CURRENT PASS e HASH PASS. Intervalos para retomar com Margin e pé esquerdo. ReverseInput 60 Hz em 9,503361 s teve 12,628 mm contra 0,332 mm no controle. Alternate 120 Hz em 5,070009 s teve 1965,718 m/s². Estudar pouso e giro sem recalibrar no teste reservado.
+
+## 2026-12-28 — Viradas, alcance e contato
+
+Nova prévia A–D e controle livre no laboratório. Reserve restaurou o alcance na nova trilha. No primeiro soco o instante do contato depende da trajetória. A regra 7 de ResearchStrikeClock combina aceleração em linha reta e subpassos na janela ativa. Próximo ensaio com mudança de direção, frenagem e guarda. Ver Docs/TechnicalResearch/ResearchProgress.md e Checkpoints/CadenceReview.zip dentro de Docs/TechnicalResearch. Testes automáticos, sem integração no jogo, sem publicação.
+
+### 2026-12-29 — Trajetória e defesa no editor
+
+Assets/ResearchVariable.cs e Assets/ResearchDeadline.cs acionados por DuelResearch, com sondas condicionais em Duel e Defense. Quatro contatos extras em uma soltura e três parries tardios no controle. Prazo absoluto acertou 832/832 testes de pressão única. Ver Docs/TechnicalResearch/Experiments/Variable.md. Falta validar repetição, interrupção e consumo. Sem integração.
+
+### 2026-12-29 — Defesa repetida e corrida lateral
+
+DuelResearch.Repeat concluiu 3.960 sequências isoladas e FieldSeries.Run quatro séries de 12 percursos. Ver Docs/TechnicalResearch/Experiments/Variable.md e Switchback.md no mesmo diretório. Sem promoção ao jogo. Próximo passo com destino alcançável durante a troca de apoio, além de defesa em sequência com pausa de impacto.
+
+### 2026-12-29 — Dois socos e espaço de recuo
+
+30.816 sequências e 3.072 duelos adicionais. Ver Docs/TechnicalResearch/Experiments/Variable.md e Encounters.md. Prazos de defesa e golpe coincidiram no modo 3. A regra 16 perdeu contatos em espaço aberto. Conferir efeito de limitar o ajuste à borda. Sem mudança de balanceamento.
+
+### 2026-12-29 — Borda e botas
+
+A regra 17 foi testada em 4.608 duelos sem substituir o controle. Na rota Switchback, Damped eliminou os cruzamentos com 4,519 mm de folga mínima. A rota Zigzag revelou uma nova troca de apoio problemática. Consultar Docs/TechnicalResearch/Experiments/Switchback.md e Encounters.md. Laboratório isolado.
+
+### 2026-12-29 — Prévia E/F e retorno à primeira rota
+
+Budget passou nas 12 combinações de duas rotas do laboratório, sem alerta de separação ou falha de alcance. E e F registraram LANDING PASS com 1.440 verificações cada. Mais aceleração e quadros altos. As capturas de 7,82 s mostram flexão lateral a investigar. Próximo passo em Docs/TechnicalResearch/Experiments/Switchback.md. Manter a proposta isolada. Sem alteração de balanceamento, publicação ou acesso à Steam nesta sessão.
+
+### 2026-12-29 — Fechamento BootReview
+
+Checkpoints/BootReview.zip dentro de Docs/TechnicalResearch foi conferido por SHA256 e extração com CURRENT PASS. Complemento local posterior em Docs/TechnicalResearch/Experiments/KneeReview.md e KneeReview.cjs. Na F invertida aos 7,82 s, o joelho direito apresenta 74,49°, 98,78° e 56,78° a 30/60/120 Hz. Alinhar pelas fases de apoio e registrar o plano de flexão. Sem avaliação humana ou integração.
+
+Complemento arquivado em Docs/TechnicalResearch/Checkpoints/KneeSupplement.zip com três entradas verificadas e SHA256. O CSV foi reproduzido identicamente a partir da extração de BootReview.
+
+### Solicitação de encerramento da próxima sessão
+
+Ao terminar a próxima sessão de trabalho, gerar relatório com alterações, testes, limitações e próximos passos. Incluir o relatório e os arquivos versionáveis de Cinza no commit, enviar ao origin e verificar o commit remoto. Respeitar .gitignore, proteger credenciais e informar exclusões ou bloqueios. Pedido registrado para a próxima retomada. Commit e envio pendentes.
+
+### 2026-12-29 — Alinhamento pela passada
+
+FieldSeries.Run -cinzaKneePhase passou nos 12 percursos e VerifyCurrent.ps1 retornou CURRENT PASS. KneePhase.cjs analisou 24 pernas. Em F invertido, flexão no meio do balanço de 68,4°, 112,1° e 89,6° a 30, 60 e 120 Hz. Ver Docs/Relatorio-Retomada.md. Próximo teste com passo acumulado e ordem dos pés invertida.

@@ -1,0 +1,5 @@
+# V Rising | fase 2, levantamento inicial
+D · VRising_Data/ScriptingAssemblies.json na raiz lista Unity.Entities, Hybrid, Graphics, ProjectM.Gameplay.Systems e Scripting [19]. Os 2.776 .entities e 834 .entityheader de 18 incluem v3 e servidor. Não somar como habilidades únicas. UnityPlayer da raiz e de v3 divergem. GameAssembly e il2cpp_data indicam fortemente IL2CPP. Não há esquema de componentes inferível apenas desses nomes.
+P · Isolar cliente atual, distinguir escola, ação, efeito e desbloqueio. Testar uma ficha de dardo e outra de raio com custo, cargas, recarga, preparo, alvo, trajetória, área e lista de efeitos ordenada. Instância guarda fonte, tempo, acúmulos e periodicidade. Aplicar modificadores de arma e passiva numa ordem explícita. Desbloqueio por chefe concede opção, não executa lógica dentro do chefe. Critério futuro: nova variante de gelo com dano periódico sem novo ramo central em Duel. Manter objetos simples até perfil justificar ECS.
+
+[Índice](00_ResearchIndex.md) · [Fontes](16_ResearchSources.md)

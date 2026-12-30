@@ -6,3 +6,5 @@ A raiz é esta pasta. Consulte [tarefas](../Planning/TASKS.md) e [propostas](../
 
 
 O Errante usa camisa e colete sem armadura. F3 alterna entre duelo e Trilha do Vale. O README reúne capturas e comandos de teste.
+
+Direção mais recente: fantasia medieval sombria, terceira pessoa elevada relativamente afastada, realismo estilizado pictórico. Consultar Docs/TechnicalResearch/ResearchIndex.md antes de seguir propostas antigas.

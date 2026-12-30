@@ -1,0 +1,6 @@
+trial,frames,activePairs,travelMm,p95mmPerSec,peakMm,minHeightMm,penetrations,airFrames,longestAirMs
+base,1485,2691,36957.67,4702.95,406.29,-109.42,209,1,16.67
+Plan,1485,1940,45.19,0.06,2.87,0.04,0,1,16.67
+Online30,743,883,142.14,0.03,98.81,0.04,0,9,100.00
+Online,1485,1795,48.35,0.06,6.23,0.54,0,11,83.33
+Online120,2970,3614,77.23,0.12,4.22,-22.02,2,31,125.00

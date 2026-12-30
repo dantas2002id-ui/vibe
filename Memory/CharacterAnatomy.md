@@ -1,0 +1,5 @@
+# Anatomia e silhueta
+
+A malha central adulta vem de MPFB 2.0.18 com parâmetros próprios, conforme [licença](../Docs/DevelopmentEnvironment/ToolLicenses.md). Após remover auxiliares restam 13.380 vértices, 13.378 faces e 26.756 triângulos na base Blender, um UVMap. O número não soma cabelo, acessórios, solas e duplicações do importador. Não foi usado aumento global de subdivisões. As regiões faciais e digitais conservam a distribuição e loops de origem. A continuidade anatômica não significa uma malha hermética com os acessórios.
+
+Tools/CharacterLab/Anatomy.py alivia ajuste na coxa e abdome, adapta o volume do pé à bota e cria peças com bordas relaxadas. O colete segue a caixa torácica e os punhos seguem os braços. Cabeça e sobrancelhas acompanham o crânio. Íris e superfícies oculares usam ossos oculares. O fechamento das superfícies oculares é uma aproximação, não um rig facial completo. Ombreira leve deformável, sem simulação de placas rígidas. Ajustar a leitura do rosto, junções do cabelo e sola em descida antes de produção.

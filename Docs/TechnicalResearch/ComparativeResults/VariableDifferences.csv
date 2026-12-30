@@ -1,0 +1,14 @@
+path,seed,mode,phase,ref2k,ref4k,observed,timeRef,timeTest,remainingRefMs,remainingTestMs
+release,67,0,0,miss,miss,damage,-1,413273,0,0
+release,67,0,2,miss,miss,damage,-1,413273,0,0
+release,67,0,4,miss,miss,damage,-1,413273,0,0
+release,67,0,6,miss,miss,damage,-1,412500,0,0
+tap,12,0,2,damage,damage,parry,338400,338407,0,0.4069336
+tap,12,0,4,damage,damage,parry,338400,338407,0,2.4902671599999997
+tap,53,0,2,damage,damage,parry,338400,338407,0,0.4069336
+tap,12,2,2,damage,damage,parry,338400,338407,0,0.4069336
+tap,12,2,4,damage,damage,parry,338400,338407,0,2.4902671599999997
+tap,53,2,2,damage,damage,parry,338400,338407,0,0.4069336
+tap,12,3,2,damage,damage,parry,338400,338407,0,0.4069336
+tap,12,3,4,damage,damage,parry,338400,338407,0,2.4902671599999997
+tap,53,3,2,damage,damage,parry,338400,338407,0,0.4069336

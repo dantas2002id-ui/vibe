@@ -6,6 +6,9 @@ public partial class Sanctuary
     readonly float[] memory=new float[3];
     float MagePressure {
         get {
+#if UNITY_EDITOR
+            if(encounter!=null&&encounter.rule==10)return 0;
+#endif
             if(common) return 0;
             int count=0;
             foreach(float left in memory) if(left>0) count++;
@@ -15,6 +18,12 @@ public partial class Sanctuary
     void RememberSpell(){
         if(common) return;
         memory[2]=memory[1];memory[1]=memory[0];memory[0]=9;
+#if UNITY_EDITOR
+        if(encounter!=null){
+            encounter.casts++;
+            if(memory[2]>0&&encounter.third<0)encounter.third=encounter.frame;
+        }
+#endif
         if(MagePressure>0){
             plannedStrike=Move.Idle;
             if(guard.move==Move.Idle) delay=Mathf.Min(delay,.35f);

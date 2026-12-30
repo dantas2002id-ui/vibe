@@ -6,6 +6,7 @@ Shader "Cinza/Grove" {
  #pragma vertex vert
  #pragma fragment frag
  #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+ #include "LightingStudy.hlsl"
  struct V { float4 pos:SV_POSITION; float3 n:TEXCOORD0; float3 world:TEXCOORD1; float4 tint:COLOR; };
  V vert(float3 p:POSITION,float3 n:NORMAL,float4 tint:COLOR){
    V o; o.world=TransformObjectToWorld(p); o.pos=TransformWorldToHClip(o.world);
@@ -43,6 +44,50 @@ Shader "Cinza/Grove" {
    float3 p=i.world;
    float r=length(p.xz-(_Trail>.5?_Fighters.xy:float2(0,0)));
    if(_Trail>.5&&i.tint.a>.1&&p.y>.5)clip(distance(p,_WorldSpaceCameraPos)-1.15);
+   if(_Natural>.5){
+     float3 n=normalize(i.n);
+     float2 uv=float2(abs(n.x)>abs(n.z)?p.z:p.x,p.y);
+     if(abs(n.y)>.68)uv=p.xz;
+     float3 base=i.tint.rgb;
+     float2 canopyUV=p.xz-p.y*float2(.22,.36);
+     float dappling=noise(canopyUV*.81)*.62+noise(canopyUV*2.93)*.32+noise(canopyUV*8)*.12;
+     float3 sun=normalize(float3(-.51,.79,-.33));
+     if(i.tint.a<.1){
+        float2 path=float2(p.x+p.z,p.x-p.z)*.7071;
+        float2 stones=path*.285+noise(p.xz*1.55)*.017;
+        float3 slate=sampleTile(stones,float2(0,1));
+        float moss=smoothstep(.53,.81,noise(p.xz*.75)+.28*noise(p.xz*5.3)+.2*smoothstep(3,7,r));
+        float3 undergrowth=sampleTile(p.xz*.64,float2(1,1));
+        base=lerp(slate*float3(.89,.98,1.13),undergrowth*float3(.21,.44,.199),moss*.91);
+        if(_Trail>.5){
+            float edge=abs(p.x-2.25*sin(.31*p.z))+.5*noise(p.xz*1.83);
+            base=undergrowth*lerp(float3(.62,.505,.37),float3(.183,.448,.16),smoothstep(1.34,2.04,edge));
+        }
+        float damp=smoothstep(.54,.82,noise(p.xz*.94));
+        float3 v=normalize(_WorldSpaceCameraPos-p);
+        base+=float3(.035,.059,.085)*damp*pow(1-saturate(v.y),3)*smoothstep(.017,.065,slate.r);
+        float shade=contact(p.xz-_Fighters.xy);
+        if(_Trail<.5)shade=max(shade,contact(p.xz-_Fighters.zw));
+        base*=1-.93*shade;
+     }else if(i.tint.a<.6){
+        if(i.tint.g>i.tint.r&&p.y>.05){
+           float leaf=noise(uv*12)+noise(uv*30)*.51;
+           if(p.y>2.4)clip(leaf-.59);
+           base*=float3(.75,1.1,.61)*(.36+leaf*leaf);
+        }else{
+           base=sampleTile(uv*float2(.88,.53),float2(1,1))*(.24+1.65*i.tint.rgb);
+           base*=lerp(float3(.28,.46,.27),float3(1,1,1),smoothstep(0,1.25,p.y+.33*noise(uv*6)));
+        }
+     }else base*=.45+sampleTile(uv*.57,float2(0,1))*5;
+     float diffuse=saturate(dot(n,sun)*.75+.25);
+     float3 lit=base*(float3(.145,.225,.34)+float3(1.31,1.19,.96)*diffuse*(.14+1.06*smoothstep(.46,.85,dappling)));
+     lit+=base*(torchLight(p)*2.8+arcLight(p)*3.6);
+     if(_Trail>.5)lit+=float3(.52,.225,.078)*base*max(0,1-abs(frac((p.z-3)/5+.5)-.5)*3);
+     float mist=1-exp(-.035*max(0,distance(p,_WorldSpaceCameraPos)-3)*(.52+.73*saturate(1-p.y*.38)));
+     float3 haze=float3(.067,.096,.141)*(.73+.64*dappling);
+     lit=lerp(lit,haze,mist)+.021*smoothstep(.65,.91,dappling)*smoothstep(3,8,r);
+     return half4(lit/(1+lit*.32),1);
+   }
    float2 q=floor(p.xz*18.)/18.;
    float2 wall=floor(float2(abs(i.n.x)>.6?p.z:p.x,p.y)*24)/24.;
    float grain=hash(q*18+floor(p.y*24));

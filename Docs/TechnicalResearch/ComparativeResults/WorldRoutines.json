@@ -1,0 +1,18 @@
+{
+  "baseNpcs": 5118,
+  "packages": 5961,
+  "withHour": 1545,
+  "withConditions": 2442,
+  "template": 3651,
+  "usesPackage": 2052,
+  "multiple": 1285,
+  "conditioned": 908,
+  "direct": 1467,
+  "scheduled": 765,
+  "multipleHours": 533,
+  "encounters": 278,
+  "withLocation": 267,
+  "leveledLists": 527,
+  "recursiveLists": 78,
+  "withDifferentLevels": 200
+}

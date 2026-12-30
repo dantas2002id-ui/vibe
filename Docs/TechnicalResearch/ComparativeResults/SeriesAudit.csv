@@ -1,0 +1,13 @@
+path,variant,hz,identicalFiles
+Alternate,Margin,30,4
+Alternate,Margin,60,4
+Alternate,Margin,120,4
+Alternate,Ramp,30,4
+Alternate,Ramp,60,4
+Alternate,Ramp,120,4
+ReverseInput,Margin,30,4
+ReverseInput,Margin,60,4
+ReverseInput,Margin,120,4
+ReverseInput,Ramp,30,
+ReverseInput,Ramp,60,
+ReverseInput,Ramp,120,

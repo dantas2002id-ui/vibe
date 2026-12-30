@@ -1,0 +1,14 @@
+keyword,count,localizedKey,withCooldown,withDuration,withProjectile,withJewel
+school,5,5,0,0,0,0
+spellPoints,7,7,0,0,0,0
+cooldown,97,97,97,16,0,0
+casting,4,4,0,1,0,0
+charge,8,8,4,0,0,0
+weapon,34,34,8,1,0,0
+jewel,67,66,0,0,0,67
+projectile,54,54,0,20,54,0
+area,7,7,0,0,0,0
+duration,267,267,16,267,20,0
+passive,14,14,0,0,0,0
+status,3,3,0,0,0,0
+progress,39,39,0,0,0,0

@@ -30,11 +30,18 @@ public partial class Sanctuary
         feedbackTime-=dt; parryLock-=dt; parryTime-=dt;
         bool tap=parryTap; parryTap=false;
         bool available=hero.move==Move.Idle||hero.move==Move.Block;
+#if UNITY_EDITOR
+        if(repeatProbe)RepeatClock(tap,available);
+        else
+#endif
         if(tap&&available){
             mistimed=parryLock>0?Mathf.Min(3,mistimed+1):0;
             parryTime=ParryWindow*Mathf.Pow(.60f,mistimed);
             parryLock=.5f;
         }
+#if UNITY_EDITOR
+        if(deadlineProbe&&available)parryTime=deadlineTicks/(float)ChronoSecond;
+#endif
         if(!available){parryTime=0;return;}
         if(pending!=Move.Idle||leftDown||(!blocking&&parryTime<=0)){
             parryTime=0;
@@ -49,10 +56,16 @@ public partial class Sanctuary
     bool Deflect(Vector3 incoming){
         if(hero.move!=Move.Block||Vector3.Dot(hero.root.forward,-incoming)<.42f) return false;
         bool perfect=parryTime>0;
+#if UNITY_EDITOR
+        if(encounter!=null)encounter.defense=perfect?2:1;
+#endif
         float amount=IncomingPressure();
         bool broken=Pressure(hero,perfect?amount*.19f:amount,perfect);
         if(perfect){
             parryTime=parryLock=0; mistimed=0;
+#if UNITY_EDITOR
+            if(repeatProbe)repeatLock=repeatExpiry=0;
+#endif
             guard.knock=-incoming*1.9f;
             broken=Pressure(guard,amount*.83f,false);
         }else{

@@ -1,0 +1,5 @@
+# Hades II | fase 4, narrativa futura
+D · Ship e Release têm executáveis distintos. Em Content há Lua e SJSON. Metadata.ps1 contou arquivos Lua com ocorrências, sem executar scripts. TextLines aparece em 155, PlayOnce em 114, GameStateRequirements em 314, Portrait em 95 e VoiceLines em 276. Os termos podem estar em comentários. Não equivalem a contagens de diálogos. E · [R2] descreve tecnologia própria associada a The Forge. Sem comprovação local do algoritmo de prioridade.
+P · Separar fatos persistentes, seleção e apresentação. Após evento de missão filtrar requisitos e exclusões, respeitar intervalo e uso único, ordenar por urgência narrativa, novidade e identificador estável. Registrar a conclusão uma vez, distinguindo abandono e avanço manual. Cada fala referencia interlocutor, expressão, lado, chave de localização e voz opcional. Entrar retrato, destacar quem fala, revelar texto em grafemas, permitir completar texto antes de avançar e sair sem cortar a fala seguinte. Testar retorno ao save, empate e ausência de áudio. Nenhuma implementação nesta fase.
+
+[Índice](00_ResearchIndex.md) · [Fontes](16_ResearchSources.md)

@@ -42,6 +42,7 @@ public partial class Sanctuary {
             b.Block(post+Vector3.up*1.62f,V(.43f,.1f,.43f),"392826");
             b.Block(post+Vector3.up*1.73f,V(.26f,.16f,.26f),"392826",45);
             b.Block(post+Vector3.up*1.86f,V(.085f,.15f,.085f),"6e4533");
+            Halo(terrain,post+Vector3.up*1.44f,.72f,0);
             b.Block(post+Vector3.up*1.38f,V(.22f,.41f,.22f),"ffc46b",mode:1);
             b.Block(post+Vector3.up*1.28f,V(.27f,.033f,.27f),"3d2721");
             b.Block(post+Vector3.up*1.14f,V(.31f,.09f,.31f),"30212b");

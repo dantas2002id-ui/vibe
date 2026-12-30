@@ -1,13 +1,22 @@
 using UnityEngine;
 
 public partial class Sanctuary {
-    Vector3 Shoulder(Fighter f,float side)=>f==hero?clavicles[side>0?1:0].localPosition:V(side*.305f,1.246f,0);
+    Vector3 Shoulder(Fighter f,float side)=>f==hero?clavicles[side>0?1:0].localPosition:guardShoulders[side>0?1:0];
     static bool TwoHands(Fighter f)=>!IsSpell(f.move)&&f.move!=Move.Roll&&f.move!=Move.Stun&&f.hp>0;
     // Solve the reachable region of the rigid handle, preserving both grip offsets.
     void FitGrip(Fighter f){
         var axis=f.arm.localRotation*Vector3.forward;
         var pivot=f.arm.localPosition+axis*.2665f;
         bool paired=TwoHands(f);
+        // At close range carry the resting blade outside the opponent's shoulder.
+        if(!common&&!onTrail&&(f.move==Move.Idle||f.move==Move.Hurt||f.move==Move.Stun)){
+            float dist=Vector3.Distance(hero.pos,guard.pos);
+            float close=Ease((3.1f-dist)/1.12f);
+            float side=f==hero?-1:1;
+            var outside=Quaternion.Inverse(f.body.localRotation)*Quaternion.Euler(-19,side*78,0);
+            f.arm.localRotation=Quaternion.Slerp(f.arm.localRotation,outside,close);
+            axis=f.arm.localRotation*Vector3.forward;
+        }
         for(int k=0;k<(paired?5:1);k++){
             float sign=k%2==0?1:-1;
             var center=Shoulder(f,sign)-axis*(sign*.0985f);
@@ -61,9 +70,6 @@ public partial class Sanctuary {
         }
         if(rush){
             float run=Ease((f.age-.17f)/.18f)*(1-Ease((f.age-.60f)/.17f));
-            stride=run*Mathf.Sin(f.age*24);
-            height-=.16f*run;
-            pitch+=22*run;
             grip.y-=.38f*run;
             elevation+=53*run;
         }
@@ -74,6 +80,15 @@ public partial class Sanctuary {
         pitch=Mathf.Lerp(pitch,tilt,weight);
         height-=weight*(.045f+.075f*drive+.035f*lunge);
         transfer=weight*Mathf.Lerp(-.075f,heavy||vertical||stab?.19f:.11f,drive);
+        if(rush){
+            float load=Ease(f.age/.27f)*(1-Ease((f.age-.27f)/.15f));
+            float burst=Ease((f.age-.27f)/.16f)*(1-Ease((f.age-.58f)/.19f));
+            float catchStep=Ease((f.age-.57f)/.155f)*(1-Ease((f.age-.725f)/.32f));
+            height+=-.145f*load+.072f*burst-.074f*catchStep;
+            pitch+=13*load+23*burst+6*catchStep;
+            transfer+=-.067f*load+.134f*burst+.048f*catchStep;
+            stride=.62f*load-.72f*burst-.35f*catchStep;
+        }
         var torso=Quaternion.Euler(pitch-16*f.recoil,yaw,3*stride+6*f.recoil);
         var local=Quaternion.Inverse(torso)*Quaternion.Euler(elevation,azimuth,edge);
         var center=Vector3.Lerp(hand+sword*V(0,0,.2665f),grip,weight);

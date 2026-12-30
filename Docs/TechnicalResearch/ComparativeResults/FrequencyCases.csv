@@ -1,0 +1,9 @@
+range,path,pressure,prior,seed,first,attack120,attack240,time120,time240,range120,range240
+7.20175,retreat,neutral,Rush,26,Rush,Thrust,Idle,2.91667,3.00000,3.6487,3.4808
+6.98012,retreat,press,Rush,87,Thrust,Rush,Thrust,1.16667,1.86250,5.6776,3.6444
+7.20175,retreat,risk,Idle,26,Rush,Thrust,Rush,2.91667,2.92083,3.6487,3.6486
+7.05677,retreat,risk,Idle,102,Thrust,Idle,Thrust,3.00000,2.93333,3.4841,3.6427
+7.20175,retreat,risk,Rush,26,Thrust,Thrust,Rush,2.91667,2.92083,3.6487,3.6486
+6.98012,retreat,both,Idle,87,Thrust,Rush,Thrust,1.16667,1.86250,5.6776,3.6444
+7.05261,cross,neutral,Rush,49,Rush,Rush,Thrust,2.34167,1.75000,2.3964,3.6499
+7.05261,cross,risk,Idle,49,Rush,Rush,Thrust,1.75833,1.75000,3.6331,3.6499

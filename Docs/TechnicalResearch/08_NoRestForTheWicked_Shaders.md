@@ -1,0 +1,5 @@
+# No Rest for the Wicked | fase 3, materiais
+D · UnityPlayer 6000.1.15.0, GameAssembly e metadados IL2CPP. NoRestForTheWicked_Data/ScriptingAssemblies.json cita __moonCoreRendering, Core, GPUDriven e ShaderGraph [19]. boot.config e StreamingAssets/aa/settings.json presentes. I · Há integração própria de renderização. Estes nomes não identificam o pipeline ativo, passes ou fórmulas. [T4] é candidato de inspeção, sem exportar recursos.
+P · No PC_RPAsset do Cinza, montar controle com exposição fixa. Comparar primeiro silhueta e planos em cinza, depois albedo pintado, rugosidade e normais, por último iluminação indireta, oclusão e gradação. Tecido precisa preservar massas largas. Metal deve responder ao giro da luz. Separar variação quente/fria da pele do brilho especular. Pedra e madeira precisam de escala consistente. Comparar vegetação em contraluz, máscara de umidade e reflexo de água em movimento. Desligar bloom, névoa e profundidade de campo individualmente. Se o herói perder a silhueta sem filtro, revisar valores locais. Medir custo GPU por camada.
+
+[Índice](00_ResearchIndex.md) · [Fontes](16_ResearchSources.md)

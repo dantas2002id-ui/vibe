@@ -1,0 +1,276 @@
+#if UNITY_EDITOR
+using UnityEngine;
+using System.Collections.Generic;
+using static UnityEngine.Mathf;
+
+// Offline foothold experiment for the scripted FieldLab route only.
+public partial class FieldMotion {
+    struct StepTarget {
+        public Vector3 p;
+        public Quaternion q;
+        public float at,begin;
+    }
+    List<StepTarget>[] plan;
+    static StepTarget Anchor(Vector3 center,float yaw,int side,float at,bool snap=true){
+        var heading=Quaternion.Euler(0,yaw,0);
+        Vector3 forward=heading*Vector3.forward;
+        Vector3 p=center+heading*new Vector3(side==0?-.132f:.132f,0,-.052f);
+        if(snap && p.z>6 && p.z<8){
+            p.z=6.2f+Floor((p.z-6)/.4f)*.4f-forward.z*.068f;
+        }
+        if(!snap){
+            float best=float.PositiveInfinity;
+            Vector3 selected=p;
+            for(int k=-10;k<=10;k++){
+                Vector3 trial=p+forward*(k*.02f);
+                if(!Physics.Raycast(trial+Vector3.up*3,Vector3.down,out var floor,5,1))continue;
+                float score=Abs(k)*.02f;
+                if(score>=best)continue;
+                var along=Vector3.ProjectOnPlane(forward,floor.normal).normalized;
+                foreach(float extent in new[]{-.09f,.073f,.23f}){
+                    var end=floor.point+along*extent;
+                    if(!Physics.Raycast(end+Vector3.up*.4f,Vector3.down,out var surface,.8f,1)){score+=1;continue;}
+                    float variation=Abs(surface.point.y-end.y);
+                    if(variation>.082f)score+=variation*4;
+                }
+                if(score<best){selected=trial;best=score;}
+            }
+            p=selected;
+        }
+        if(!Physics.Raycast(p+Vector3.up*3,Vector3.down,out var h,5,1))throw new System.Exception("Missing foothold");
+        var q=Quaternion.LookRotation(Vector3.ProjectOnPlane(forward,h.normal),h.normal);
+        var ankle=h.point+h.normal*.099f;
+        float up=0;
+        for(int n=0;n<=8;n++)for(int s=-1;s<=1;s+=2){
+            var sole=ankle+q*new Vector3(s*.048f,-.0985f,-.078f+n*.036f);
+            if(Physics.Raycast(sole+Vector3.up*.4f,Vector3.down,out var ground,.8f,1))
+                up=Max(up,ground.point.y-sole.y);
+        }
+        return new StepTarget{p=ankle+Vector3.up*up,q=q,at=at};
+    }
+    public void PreparePlan(){
+        plan=new[]{new List<StepTarget>(),new List<StepTarget>()};
+        for(int j=0;j<2;j++)plan[j].Add(Anchor(Vector3.zero,0,j,0));
+        Vector3 previous=Vector3.zero;
+        float lastYaw=0,dist=0,lastTime=0;
+        int side=0;
+        float lastLanding=0;
+        var culture=System.Globalization.CultureInfo.InvariantCulture;
+        foreach(var line in System.IO.File.ReadLines("Docs/TechnicalResearch/ComparativeResults/FieldSlip.csv")){
+            var r=line.Split(',');
+            if(r[3]!="SoleLeft")continue;
+            float t=float.Parse(r[0],culture);
+            var center=new Vector3(float.Parse(r[11],culture),0,float.Parse(r[12],culture));
+            float yaw=t<9?0:t<10?180*SmoothStep(0,1,t-9):t<13.8f?180:t<15?180+180*SmoothStep(0,1,(t-13.8f)/1.2f):360;
+            float delta=Vector3.Distance(center,previous)+Abs(yaw-lastYaw)*.004f;
+            dist+=delta;
+            previous=center;lastYaw=yaw;
+            if(dist<Clamp(delta*60*.205f,.32f,.63f)||t-lastTime<.15f)continue;
+            float spacing=Clamp(t-lastTime,.15f,.38f);
+            dist=0;lastTime=t;
+            var step=Anchor(center,yaw,side,t-spacing*.45f);
+            step.begin=Max(lastLanding,step.at-spacing);
+            if(step.at<step.begin+.11f)step.at=step.begin+.11f;
+            lastLanding=step.at;
+            plan[side].Add(step);
+            side=1-side;
+        }
+        for(int n=0;n<2;n++){
+            var step=Anchor(Vector3.zero,360,side,lastLanding+.22f);
+            step.begin=lastLanding;lastLanding=step.at;
+            plan[side].Add(step);side=1-side;
+        }
+    }
+    public bool balanceTrial;
+    public Vector2 sway;
+    Vector2 swayVelocity;
+    Vector4[] route;
+    string[] phases;
+    public void LoadDuelRoute(){
+        var lines=System.IO.File.ReadAllLines("Docs/TechnicalResearch/ComparativeResults/ControllerRoute.csv");
+        route=new Vector4[lines.Length-1];phases=new string[route.Length];
+        for(int i=0;i<route.Length;i++){
+            var data=lines[i+1].Split(',');
+            float Value(int k)=>float.Parse(data[k],System.Globalization.CultureInfo.InvariantCulture);
+            route[i]=new Vector4(Value(2),Value(3),Value(4),Value(5));phases[i]=data[1];
+        }
+        previous=transform.position=new Vector3(route[0].x,0,route[0].y);
+    }
+    void DuelRoute(float dt){
+        int n=Clamp(RoundToInt(elapsed*120),0,route.Length-1);
+        var r=route[n];
+        phase=phases[n];
+        Vector3 dest=new Vector3(r.x,0,r.y);
+        travel=(dest-previous)/Max(dt,.001f);previous=dest;
+        float target=travel.magnitude;
+        speed=Lerp(speed,target,1-Exp(-9*dt));
+        float facing=balanceTrial?MoveTowardsAngle(transform.eulerAngles.y,r.z,365*dt):r.z;
+        if(balanceTrial)facing=r.z+Clamp(DeltaAngle(r.z,facing),-42,42);
+        transform.SetPositionAndRotation(dest,Quaternion.Euler(0,facing,0));
+        int desired=r.w>.05f?15:phase=="pivot"||phase=="face"?5:target>3?4:target>.2f?1:0;
+        if(mode!=desired){
+            mode=desired;
+            a.CrossFadeInFixedTime(Animator.StringToHash(mode==4?"Run":mode==1?"Walk":mode==5?"Turn":"Idle"),.1f);
+        }
+        a.speed=mode==4?1.35f:1;
+        recoil=Clamp01(r.w/7);
+        if(balanceTrial){
+            // Closed-form critically damped response to each discrete impulse.
+            int oldTick=Clamp(RoundToInt((elapsed-dt)*120),0,n);
+            for(int k=oldTick+1;k<=n;k++){
+                if(route[k].w<=route[k-1].w+.1f)continue;
+                Vector2 dir=new Vector2(route[k].x-route[k-1].x,route[k].y-route[k-1].y).normalized;
+                swayVelocity-=dir*(route[k].w*.39f);
+            }
+            float omega=13;
+            var b=swayVelocity+omega*sway;
+            float attenuation=Exp(-omega*dt);
+            sway=(sway+b*dt)*attenuation;
+            swayVelocity=(swayVelocity-omega*b*dt)*attenuation;
+            recoil=0;
+        }
+        tilt=Lerp(tilt,Clamp((target-speed)*4,-9,12),1-Exp(-12*dt));
+        enemy.gameObject.SetActive(false);
+    }
+    readonly Vector3[] previousPoint=new Vector3[2];
+    readonly bool[] seenPoint=new bool[2];
+    bool online;
+    float nextStep,previousYaw;
+    int movingSide;
+    public void PrepareOnline(){
+        online=true;
+        previousYaw=transform.eulerAngles.y;
+        plan=new[]{new List<StepTarget>(),new List<StepTarget>()};
+        for(int side=0;side<2;side++){
+            var idle=Anchor(transform.position,previousYaw,side,elapsed,false);
+            plan[side].Add(idle);plan[side].Add(idle);
+        }
+    }
+    void ChooseSupport(){
+        float yaw=transform.eulerAngles.y;
+        float spin=DeltaAngle(previousYaw,yaw)/Max(.001f,Time.deltaTime);
+        previousYaw=yaw;
+        if(elapsed<nextStep){
+            if(balanceTrial){
+                int j=1-movingSide;
+                var end=plan[j][1];
+                float remaining=end.at-elapsed;
+                var velocityNow=Vector3.ProjectOnPlane(travel,Vector3.up);
+                float speedNow=velocityNow.magnitude;
+                if(remaining>.025f && speedNow>2.8f && route[Clamp(RoundToInt(elapsed*120),0,route.Length-1)].w<.05f){
+                    float strideTime=Clamp(.63f/speedNow,.135f,.195f);
+                    end.at=Min(end.at,Max(elapsed+.035f,end.begin+strideTime));
+                    nextStep=end.at-.0001f;
+                    float lead=end.at-elapsed+strideTime*.46f;
+                    var step=Anchor(transform.position+velocityNow*lead,yaw,j,end.at,false);
+                    end.p=Vector3.Lerp(end.p,step.p,Clamp01(remaining*12));
+                    plan[j][1]=end;
+                }
+            }
+            return;
+        }
+        var velocity=Vector3.ProjectOnPlane(travel,Vector3.up);
+        float pace=velocity.magnitude;
+        float duration=Clamp(.51f/Max(pace,.1f),.155f,.285f);
+        if(balanceTrial && pace>2.8f)duration=Clamp(.63f/pace,.135f,.195f);
+        if(Abs(spin)>40)duration=Min(duration,balanceTrial?.118f:.19f);
+        float sideways=Abs(Vector3.Dot(transform.right,velocity.normalized));
+        duration=Lerp(duration,Min(duration,.18f),sideways);
+        Vector3 projected=transform.position+Vector3.ClampMagnitude(velocity*duration*1.42f,Lerp(.68f,.36f,sideways));
+        if(balanceTrial && pace>2.8f && route[Clamp(RoundToInt(elapsed*120),0,route.Length-1)].w<.05f)projected=transform.position+velocity*duration*1.46f;
+        float direction=yaw+Clamp(spin*duration,-45,45);
+        float error=0;
+        int choice=movingSide;
+        StepTarget best=default;
+        for(int j=0;j<2;j++){
+            var step=Anchor(projected,direction,j,elapsed+duration,false);
+            var last=plan[j][1];
+            float score=Vector3.Distance(last.p,step.p)+Quaternion.Angle(last.q,step.q)*.003f;
+            if(score<.105f)continue;
+            if(j==movingSide)score+=.16f;
+            if(score<=error)continue;
+            error=score;choice=j;best=step;
+        }
+        if(error==0)return;
+        if(balanceTrial && sideways>.75f && pace>.3f){
+            int lead=Vector3.Dot(velocity,transform.right)>0?1:0;
+            var across=transform.right;
+            var width=Vector3.Dot(plan[1][1].p-plan[0][1].p,across);
+            choice=width<.44f?lead:1-lead;
+            best=Anchor(projected,direction,choice,elapsed+duration,false);
+            float sep=Vector3.Dot(best.p-plan[1-choice][1].p,across)*(choice==0?-1:1);
+            if(sep<.17f)best.p+=across*((.17f-sep)*(choice==0?-1:1));
+        }
+        if(balanceTrial){
+            Vector3 planted=plan[1-choice][1].p;
+            Vector3 span=Vector3.ProjectOnPlane(best.p-planted,Vector3.up);
+            if(span.magnitude<.18f){
+                var along=best.q*Vector3.forward;
+                var escape=along*(Vector3.Dot(span,along)<0?-1:1);
+                var axis=(escape+best.q*Vector3.right*(choice==0?-.5f:.5f)).normalized;
+                best.p=planted+axis*.19f;
+            }
+        }
+        best.begin=Max(elapsed-Time.deltaTime,nextStep);
+        best.at=best.begin+duration;
+        plan[choice][0]=plan[choice][1];plan[choice][1]=best;
+        movingSide=1-choice;nextStep=best.at-.0001f;
+    }
+    void ApplyPlan(int j,AvatarIKGoal goal,Vector3 animated,ref float lower){
+        if(online && j==0)ChooseSupport();
+        var steps=plan[j];int k=1;
+        while(k<steps.Count-1 && elapsed>steps[k].at)k++;
+        var a0=steps[k-1];var a1=steps[k];
+        float u=InverseLerp(a1.begin,a1.at,elapsed);
+        float blend=SmoothStep(0,1,u);
+        var point=Vector3.Lerp(a0.p,a1.p,blend);
+        if(balanceTrial && u>0 && u<1){
+            var planted=plan[1-j][1].p;
+            var delta=Vector3.ProjectOnPlane(point-planted,Vector3.up);
+            if(delta.magnitude<.17f){
+                var outside=transform.right*(j==0?-1:1);
+                point+=Vector3.Slerp(delta.sqrMagnitude>.0001f?delta.normalized:outside,outside,.35f)*(.17f-delta.magnitude)*SmoothStep(0,1,Clamp01(Min(u,1-u)*4));
+            }
+        }
+        float height=.1f+Abs(a1.p.y-a0.p.y)*(online?.95f:.72f);
+        point.y+=Sin(PI*u)*height;
+        var orientation=Quaternion.Slerp(a0.q,a1.q,blend);
+        if(u>0 && u<1){
+            float raise=0;
+            for(int n=0;n<=8;n++)for(int side=-1;side<=1;side+=2){
+                var probe=point+orientation*new Vector3(side*.047f,-.0985f,online?-.088f+n*.04f:-.078f+n*.036f);
+                if(Physics.Raycast(probe+Vector3.up*.4f,Vector3.down,out var surface,.8f,1))
+                    raise=Max(raise,surface.point.y-probe.y);
+            }
+            point.y+=raise;
+        }
+        if(balanceTrial){
+            if(seenPoint[j])point=Vector3.MoveTowards(previousPoint[j],point,14.5f*Time.deltaTime);
+            seenPoint[j]=true;previousPoint[j]=point;
+        }
+        lower=Min(lower,Min(point.y-animated.y,-.045f-Max(0,transform.position.y+.099f-point.y)*.64f));
+        if(online){
+            float horizontal=Vector3.ProjectOnPlane(point-transform.position,Vector3.up).magnitude;
+            lower=Min(lower,-.045f-.1f*InverseLerp(.27f,.55f,horizontal));
+        }
+        a.SetIKPositionWeight(goal,1);
+        a.SetIKPosition(goal,point);
+        a.SetIKRotationWeight(goal,1);
+        a.SetIKRotation(goal,orientation);
+        checks++;
+    }
+}
+#endif
+
+
+
+
+
+
+
+
+
+
+
+
+

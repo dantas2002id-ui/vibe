@@ -1,0 +1,38 @@
+# 28 · Sekiro | defesa repetida e identidade dos chefes
+Continuação de [23](23_Sekiro_Deflection.md) e [24](24_Sekiro_Bosses.md). D · Build 5794815, cinco pares de pacotes e nenhum parâmetro solto localizado. O · Nenhuma amostra produzida em execução. As leituras da ferramenta foram realizadas nos arquivos que ela distribui, sem iniciar editor, MCP ou executável do jogo.
+
+## E · trilha de efeitos defensivos
+O catálogo de SpEffectParam agrupa 105010 como julgamento de guarda precisa, 105020 a 105023 como mudanças de desempenho da primeira à quarta ocorrência e seguintes. As entradas 105025 e 105026 distinguem apresentação no sucesso e no sucesso repetido. A anotação 200250 sugere contagem para interrupção de IA. O rótulo 300400 indica efeito de sucesso para inimigo. O [relatório](26_Smithbox_Measurements.md) preserva os termos originais selecionados.
+I · A representação pode usar uma família de efeitos temporários para distinguir julgamento, penalização e apresentação. Não sabemos se a condição é pressionar, soltar, falhar ou receber múltiplos ataques. A existência de quatro entradas tampouco determina a janela inicial ou se o quarto estágio é zero. A coincidência de quatro níveis com o modelo geométrico do Cinza não valida fator 0,60 no jogo comercial.
+E · Na enumeração TAE/SDT/Enums/FlagType.json, 21 e 22 distinguem abertura de cancelamento para guarda e encerramento com guarda na fila. O valor 8 está descrito como estado de evasão. A enumeração IFrameType distingue pelo menos varredura, geral e estocada. Transferir automaticamente o significado de 8 de DS3 ou concluir que o mesmo gesto evita qualquer ameaça seria incorreto.
+
+## Medição secundária examinada
+- [The Truth About Sekiro Parry Frames](https://www.youtube.com/watch?v=GRdHVXfVbfI) atribui os quadros 1–12 ao desvio e 13–36 ao bloqueio na ação padrão a 60 Hz. A descrição distingue ações aéreas e outras variantes.
+- [Sekiro Rough Frame Data](https://www.youtube.com/watch?v=6Md3flthCho) também estima 12 para a defesa precisa, mas usa outra terminologia para o resultado até 30. O autor informa reprodução modificada e teste sem amuleto. Não misturar esse fim de janela com o fim da guarda sustentada.
+- [Arqade](https://gaming.stackexchange.com/questions/387925/how-precise-is-the-deflect-mechanic-in-sekiro) relata 6 unidades a 30 Hz, penalidade após soltura e recuperação após sucesso. É possível que as fontes compartilhem material. Não são três experimentos independentes verificados.
+- [Relato técnico sobre Floating Passage](https://www.nexusmods.com/sekiro/mods/2259) descreve um contato especialmente difícil no sexto ponto de um trecho de sete. Trata-se de justificativa de um mod, sem instalação ou teste aqui. A contagem pode começar após a abertura da série. O relato não basta para afirmar que todo sucesso reduz a janela ou que o jogo exige uma resposta impossível.
+
+M · 12/60 = 200 ms. Em relação a 160 ms nominais do Cinza, a diferença é 40 ms, ou 2,4 intervalos de 60 Hz. A descrição de 13–36 corresponde a mais 24 intervalos ou 400 ms, em condições de toque do autor. Não estabelecer expiração de guarda quando o botão continua pressionado. Fonte de confiança moderada para 200 ms, baixa para limites exatos em repetições. Foram lidas descrições publicadas, sem recontagem manual de quadros.
+
+## Experimento discriminante proposto
+1. Normalizar encontro, amuleto, dificuldade, postura inicial, vida, câmera e lado do golpe. Usar um contato isolado antes de uma sequência. Definir quadro zero pela primeira borda registrada do botão. Sem essa borda só se mede a distância entre pose e efeito.
+2. Testar impactos nos quadros relativos 10, 12, 14, 28, 32 e 38 a 60 Hz com toque curto e, separadamente, guarda mantida. O 32 discrimina as hipóteses de término em 30 e 36. Classificar desvio, guarda, dano direto e golpe fora de alcance. Dano parcial sem amuleto não equivale a falha total.
+3. Comparar de zero até quatro toques vazios antes do mesmo último toque. Manter o último impacto e a última pressão idênticos. Deslocar apenas a soltura anterior. Depois repetir mantendo a soltura e variando a pressão anterior. Esses pares isolam as hipóteses de R4.
+4. Repetir o trem de entradas trocando a última falha por sucesso. Testar pausas de 250, 500, 750 e 1.000 ms. Se a janela retornar só após pausa, separar tempo desde sucesso de tempo desde soltura.
+5. Para a sequência de Genichiro, identificar a primeira e a segunda rajadas por pausas observáveis. Anotar, por contato, quadro anterior, soltura, nova pressão, faísca, recuo, HP, postura e mudança da ação seguinte. Comparar cinco sucessos prévios contra uma guarda comum anterior. Sem controle de distância depois do recuo, não atribuir diferença à penalização.
+
+## O problema de associar parâmetros ao chefe certo
+E · Em Aliases/SDT/Characters.json existem rótulos distintos para Genichiro e sua variante de Tomoe. No catálogo de famílias, há 65 e 69 IDs de ataque respectivamente, com uma única entrada de pensamento por prefixo em cada caso. Isso não demonstra que o repertório ganha quatro golpes ou que a IA não varia entre fases.
+O caso do Coruja é decisivo. O ID 50600000 aparece como Grande Shinobi no cadastro de NPC e como Pai no cadastro de pensamento. O mesmo ID em duas tabelas não constitui vínculo. A família 5100 também mistura o Macaco Guardião, a companheira e a variante sem cabeça. Em Isshin, o prefixo 5400 não inclui todas as demais referências ao personagem.
+P · Se houver dados legíveis autorizados, partir da instância concreta no mapa, distinguir NPC e pensamento que ela referencia, registrar fase e só então relacionar comportamento, pulso e ataque. Se faltar um elo, manter a associação como hipótese. Para o Coruja, comparar aproximação lateral precoce e tardia na mesma variante. Para o Macaco, registrar a presença de outro alvo. Para Genichiro, distinguir reservatório, castelo e Tomoe antes de agrupar.
+
+## M · controle independente do Cinza
+O cálculo de [26](26_Smithbox_Measurements.md) enumera 85 instantes de toque por condição, 510 casos no total, sem carregar o jogo. Com 24 de stamina e espera de regeneração zerada, 54 instantes permitem imunidade no impacto. Com 600 ms restantes, caem para 26. Com 700 ms, nenhum. O primeiro comando eficaz aos 225 ms com energia suficiente chega 175 ms antes da saída permitida, sustentado pela fila. Um comando aos 200 ms expira cedo demais.
+O último toque a 666,7 ms é possível na grade discreta porque o contato de 705 ms é testado aos 708,3 ms. Na aproximação contínua do capítulo 23 o limite fica em 665 ms. A diferença é de quantização. O ensaio não emula o atraso de aquisição do botão, empurrão, passos fracionários, rota do punho, pausa ou diferença inicial entre os relógios na quebra. Não tratar como teste de integração ou como taxa de sucesso de jogadores.
+
+## Limite de acesso e continuidade
+Os arquivos das duas instalações foram apenas enumerados e os manifestos lidos. Os catálogos do Smithbox não contêm os valores efetivos dos pacotes. Não houve abertura das tabelas protegidas, alteração de arquivos, injeção, execução de ferramentas adicionais ou coleta de vídeo. Para continuar com observação direta, uma gravação já existente com taxa conhecida, controle visível e equipamento identificado permite contar eventos sem iniciar jogos ou produzir saves. Para parâmetros, uma tabela já disponível de forma legível e autorizada permitiria conferir os campos ainda desconhecidos.
+
+[Índice](00_ResearchIndex.md) · [Leitura Smithbox](26_Smithbox_Measurements.md)
+
+[Atualização posterior · medições diretas dos pacotes e correções das hipóteses](31_EditorFindings.md)

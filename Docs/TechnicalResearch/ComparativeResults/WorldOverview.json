@@ -1,0 +1,15 @@
+{
+  "cells": 17568,
+  "worlds": 37,
+  "locations": 638,
+  "parents": 617,
+  "regions": 317,
+  "weatherRegions": 53,
+  "placed": 703837,
+  "corrected": 18843,
+  "miss": 0,
+  "teleports": 1722,
+  "resolved": 1722,
+  "reciprocal": 1722,
+  "doorsToInside": 458
+}

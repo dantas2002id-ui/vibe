@@ -1,0 +1,9 @@
+path,policy,exposed,full,changed,starts,repeated,began,p50ms,touch,p50touchMs,hurt,death,bossDeath,start1500,touch3000,hurt6000,gainTouch,lossTouch,restrictedStartDeltaMs,restrictedTouchDeltaMs,gainDamage,lossDamage,nearExposure,adjusted,nearChange,atLimit,meanEdgePct
+retreat0,0,94,84,0,210,14,92,800,70,3142,62,7,2,59,34,62,0,0,0,0,0,0,90,0,,,
+retreat0,16,94,84,0,210,14,92,800,70,3142,62,7,2,59,34,62,0,0,0,0,0,0,90,0,,,
+retreat60,0,94,86,0,211,16,93,883,72,2983,64,8,0,60,36,64,0,0,0,0,0,0,90,0,,,
+retreat60,16,94,86,0,211,16,93,883,72,2983,64,8,0,60,36,64,0,0,0,0,0,0,90,0,,,
+retreat180,0,94,89,0,219,28,93,1067,62,3417,52,4,0,53,24,52,0,0,0,0,0,0,90,0,,,
+retreat180,16,94,89,1,219,28,93,1067,62,3417,52,4,0,53,24,52,0,0,0,2,0,0,90,1,,,
+retreat720,0,94,90,0,222,70,93,1067,37,3008,33,3,0,53,17,33,0,0,0,0,0,0,90,0,,,
+retreat720,16,94,90,27,212,59,93,1067,39,3125,34,3,0,53,17,34,4,2,0,-46,3,2,90,27,,,

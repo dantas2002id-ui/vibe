@@ -3,6 +3,12 @@ using UnityEngine.InputSystem;
 
 public partial class Sanctuary
 {
+    const float DefaultDuelRadius=7.1f;
+#if UNITY_EDITOR
+    static float DuelRadius=DefaultDuelRadius;
+#else
+    const float DuelRadius=DefaultDuelRadius;
+#endif
     enum Move { Idle, Light, Heavy, Roll, Hurt, Thrust, Ice, RayCast, Block, Stun, Rush, Flurry, Sidestep, Execute, Punish }
     class Fighter {
         public Transform root,body,arm;
@@ -14,22 +20,34 @@ public partial class Sanctuary
         public float posture,quiet;
         public Move move;
         public float age,step,recoil;
-        public Vector3 velocity,knock,momentum,rollDir;
+        public Vector3 velocity,knock,momentum,rollDir,rushLanding;
         public Quaternion fromTorso,fromSword;
-        public Vector3 fromHand,fromHip;
+        public Vector3 fromHand,fromHip,stepOrigin;
+        public readonly Vector3[] priorFeet=new Vector3[2];
+        public readonly Vector3[] priorFists=new Vector3[2];
+        public readonly Quaternion[] priorWrists=new Quaternion[2];
+        public float stepTravel;
         public float blendTime;
         public Transform cape;
         public Transform[] thighs=new Transform[2], upper=new Transform[2], lower=new Transform[2];
         public bool attacking=>move==Move.Light||move==Move.Heavy||move==Move.Thrust||move==Move.Rush||move==Move.Flurry;
         public bool hit;
-        public Vector3 pos {get=>root.position; set=>root.position=Vector3.ClampMagnitude(value,7.1f);}
+        public Vector3 pos {get=>root.position; set=>root.position=Vector3.ClampMagnitude(value,DuelRadius);}
         public void Face(Vector3 dir){ if(dir.sqrMagnitude>.001f) root.forward=dir; }
         public void StartMove(Move next){
+            stepOrigin=pos;
+            stepTravel=0;
+            for(int i=0;i<2;i++){
+                priorFeet[i]=root.InverseTransformPoint(feet[i].position);
+                priorFists[i]=root.InverseTransformPoint(gloves[i].position);
+                priorWrists[i]=Quaternion.Inverse(root.rotation)*gloves[i].rotation;
+            }
             previousHand=freeHand;
             fromTorso=body.localRotation; fromSword=arm.localRotation;
             fromHand=arm.localPosition; fromHip=body.localPosition;
             blendTime=next==Move.Hurt?.035f:next==Move.Light?.075f:.09f;
             momentum=next==Move.Light||next==Move.Heavy?velocity:Vector3.zero;
+            if(next==Move.Rush)rushLanding=pos+root.forward*RushDistance(.65f);
             if(next==Move.Roll) rollDir=root.forward;
             if(next!=Move.Idle) velocity=Vector3.zero;
             move=next; age=0; hit=false;
@@ -43,7 +61,12 @@ public partial class Sanctuary
     Vector3 right=V(1,0,1).normalized, forward=V(-1,0,1).normalized;
     bool End=>hero.hp<=0||guard.hp<=0;
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-    static void Launch()=>new GameObject("Cinza").AddComponent<Sanctuary>();
+    static void Launch(){
+#if UNITY_EDITOR
+        if(UnityEngine.SceneManagement.SceneManager.GetActiveScene().path is "Assets/CharacterLab/Lab.unity" or "Assets/FieldLab/Field.unity" or "Assets/MaterialLab/Surface.unity") return;
+#endif
+        new GameObject("Cinza").AddComponent<Sanctuary>();
+    }
     Fighter Spawn(bool boss){
         Fighter f=new Fighter();
         f.root=Node(transform,boss?"Sentinela":"Errante",Vector3.zero);
@@ -57,7 +80,7 @@ public partial class Sanctuary
         cam.orthographic=false; cam.fieldOfView=53;
         cam.clearFlags=CameraClearFlags.SolidColor; cam.backgroundColor=ColorOf("293d54");
         cam.transform.rotation=Quaternion.LookRotation(forward-Vector3.up*.84f);
-        Stage(); InitSparks(); InitBurst(); hero=Spawn(false); guard=Spawn(true); InitMagic();
+        Stage(); InitSparks(); InitBurst(); hero=Spawn(false); guard=Spawn(true); InitMagic(); InitStudy();
         ResetFight();
         Application.targetFrameRate=90;
         if(System.Array.Exists(System.Environment.GetCommandLineArgs(),a=>a=="-cinzaVideo")){
@@ -72,7 +95,10 @@ public partial class Sanctuary
     void ResetFight(){
         hero.hp=MaxHeroLife; guard.hp=EnemyLife;
         guard.root.localScale=Vector3.one*(common?1:1.29f);
-        foreach(var horn in horns) horn.gameObject.SetActive(!common);
+        foreach(var plate in knightPlates)plate.enabled=common;
+        foreach(var horn in horns)horn.gameObject.SetActive(false);
+        trollRoot.gameObject.SetActive(!common);
+        guard.arm.gameObject.SetActive(common);
         pulse=0; lastStrike=plannedStrike=Move.Idle;
         coverWindup=coverReturn=false;
         reactionWait=0; considered=false; enemyParry=false;
@@ -90,13 +116,16 @@ public partial class Sanctuary
     }
     void LateUpdate(){
         woods.SetVector("_Fighters",new Vector4(hero.pos.x,hero.pos.z,guard.pos.x,guard.pos.z));
-        int w=Mathf.Max(2,Mathf.RoundToInt(360f*Screen.width/Mathf.Max(1,Screen.height)));
-        if(!pixels||pixels.width!=w){
+        int h=natural?Mathf.Max(720,Screen.height):360;
+        int w=Mathf.Max(2,Mathf.RoundToInt((float)h*Screen.width/Mathf.Max(1,Screen.height)));
+        if(!pixels||pixels.width!=w||pixels.height!=h){
             if(pixels){cam.targetTexture=null; pixels.Release(); Destroy(pixels);}
-            pixels=new RenderTexture(w,360,24){filterMode=FilterMode.Point,antiAliasing=1};
+            pixels=new RenderTexture(w,h,24){filterMode=natural?FilterMode.Bilinear:FilterMode.Point,antiAliasing=1};
             cam.targetTexture=pixels;
         }
+        StudyLight();
         if(onTrail){TrailView();return;}
+        if(!common)TrollPose();
         FollowCamera();
         if(fencing&&frame<510)FilmSword();
         if(PortraitShot)FilmPortrait();
@@ -106,6 +135,7 @@ public partial class Sanctuary
         if(cam) cam.targetTexture=null;
         if(pixels) Destroy(pixels);
         foreach(var mesh in forestMeshes) Destroy(mesh);
+        foreach(var glow in glows)if(glow)Destroy(glow);
         Destroy(woods);
         if(seals!=null)foreach(var seal in seals) Destroy(seal);
         if(serif) Destroy(serif);
@@ -127,6 +157,7 @@ public partial class Sanctuary
         }
     }
     Strike Stats(Fighter f){
+        if(f==guard&&!common)return BrawlTiming(f.move);
         if(f.move==Move.Rush) return new Strike(.73f,.18f,.73f,2.82f,.38f,.18f,32);
         if(f.move==Move.Flurry) return new Strike(pulse==0?.54f:pulse==3?.32f:.18f,.105f,pulse==3?.79f:.072f,2.67f,.32f,.32f,pulse==3?19:11);
         if(f.move==Move.Thrust) return new Strike(.53f,.16f,.61f,2.68f,1.38f,.955f,20);
@@ -146,6 +177,7 @@ public partial class Sanctuary
         if(checking) return;
         float dt=Mathf.Min(Time.deltaTime,.06f);
         var k=Keyboard.current; var m=Mouse.current;
+        if(k!=null&&!recording&&k.f4Key.wasPressedThisFrame)SetStudy(!natural);
         if(k!=null&&!recording&&k.f3Key.wasPressedThisFrame)EnterTrail(!onTrail);
         if(onTrail){
             if(!recording&&k!=null&&k.escapeKey.wasPressedThisFrame){EnterTrail(false);return;}
@@ -270,6 +302,9 @@ public partial class Sanctuary
         if(dir.sqrMagnitude>.001f) f.root.rotation=Quaternion.RotateTowards(f.root.rotation,Quaternion.LookRotation(dir),dt*(f==guard?430:1050));
     }
     void Walk(Fighter f,Vector3 v,float dt){
+#if UNITY_EDITOR
+        if(variableWalk&&f==hero){VariableStep(v,dt);return;}
+#endif
         float acceleration=v==Vector3.zero?54:Vector3.Dot(v,f.velocity)<0?73:43;
         f.velocity=Vector3.MoveTowards(f.velocity,v,acceleration*dt);
         f.pos+=f.velocity*dt; f.step+=f.velocity.magnitude*dt*3.9f;
@@ -284,6 +319,7 @@ public partial class Sanctuary
         stamina-=cost; rest=.86f; hero.StartMove(move);
     }
     bool Safe=>hero.move==Move.Roll&&hero.age>=.04f&&hero.age<.32f;
+    static float RushDistance(float age)=>3.75f*Ease((age-.29f)/.44f);
     static float Ease(float t)=>Mathf.SmoothStep(0,1,t);
     static float RollDistance(float t){
         float u=Mathf.Clamp01(t/.49f);
@@ -324,8 +360,23 @@ public partial class Sanctuary
         bool boss=f==guard;
         Strike a=Stats(f);
         float t=f.age-a.wind;
+#if UNITY_EDITOR
+        if(pairAbsolute&&f==guard&&f.move==Move.Flurry){
+            int ageTicks=repeatEnd-pairOrigin;
+            int elapsedTicks=ageTicks-Mathf.RoundToInt(a.wind*ChronoSecond);
+            f.age=ageTicks/(float)ChronoSecond;
+            t=elapsedTicks/(float)ChronoSecond;
+            if(elapsedTicks>=Mathf.RoundToInt((a.active+a.recovery)*ChronoSecond))t=Mathf.Max(t,a.active+a.recovery);
+        }
+#endif
         if(f.move==Move.Rush){
-            float advance=3.75f*(Ease((f.age-.29f)/.44f)-Ease((f.age-dt-.29f)/.44f));
+            float priorAge=f.age-dt;
+            if(priorAge<.65f&&f.age>=.65f){
+                float remaining=Mathf.Max(0,Vector3.Distance(f.pos,target.pos)-1.24f);
+                float landingTravel=Mathf.Min(remaining,RushDistance(.65f)-RushDistance(priorAge));
+                f.rushLanding=f.pos+f.root.forward*landingTravel;
+            }
+            float advance=RushDistance(f.age)-RushDistance(f.age-dt);
             f.pos+=f.root.forward*Mathf.Min(advance,Mathf.Max(0,Vector3.Distance(f.pos,target.pos)-1.24f));
         }
         if(f.momentum.sqrMagnitude>.001f){
@@ -334,13 +385,30 @@ public partial class Sanctuary
             float prior=Mathf.Max(0,.13f-f.age+dt);
             f.pos+=f.momentum*((prior*prior-left*left)/.26f);
         }
+        bool brawl=boss&&!common;
+        if(brawl&&f.move!=Move.Rush){
+            float lead=f.move==Move.Thrust?.31f:Mathf.Min(.213f,a.wind);
+            float step=a.advance*(Ease(1+t/lead)-Ease(1+(t-dt)/lead));
+            f.pos+=f.root.forward*Mathf.Min(step,Mathf.Max(0,Vector3.Distance(f.pos,target.pos)-1.39f));
+        }
+        if(brawl&&f.move==Move.Heavy&&t>=0&&t<dt){
+            burstAge=0;groundHit=f.pos+f.root.forward*1.28f;
+            shake=Mathf.Max(shake,.12f);
+        }
         if(t>=0&&t-dt<a.active){
-            float travel=a.advance*(Ease(t/a.active)-Ease((t-dt)/a.active));
+            float travel=brawl&&f.move!=Move.Rush?0:a.advance*(Ease(t/a.active)-Ease((t-dt)/a.active));
             Vector3 d=target.pos-f.pos;
             f.pos+=f.root.forward*Mathf.Min(travel,Mathf.Max(0,d.magnitude-1.06f));
             d=target.pos-f.pos;
-            if(!f.hit&&d.magnitude<=a.reach&&Vector3.Dot(f.root.forward,d.normalized)>=a.cos){
+#if UNITY_EDITOR
+            if(encounter!=null&&brawl&&f.move==Move.Rush&&!f.hit)TraceActive(d,a);
+#endif
+            if(!f.hit&&d.magnitude<=a.reach&&Vector3.Dot(f.root.forward,d.normalized)>=a.cos&&(!brawl||FistContact())){
                 f.hit=true;
+#if UNITY_EDITOR
+                if(boss&&encounter!=null)encounter.contact=f.move;
+                if(boss&&variableProbe){variableContact=hero.pos;variableRemaining=parryTime;}
+#endif
                 if(boss&&(Safe||Deflect(d.normalized))) return;
                 if(!boss&&measuring) contacts++;
                 if(!boss&&EnemyDefense(d.normalized)) return;
@@ -355,6 +423,7 @@ public partial class Sanctuary
         }
         if(t>=a.active+a.recovery){
             if(f.move==Move.Flurry&&pulse<3){
+                if(brawl)Pose(f);
                 pulse++;
                 Turn(f,target.pos-f.pos,.065f);
                 f.StartMove(Move.Flurry);

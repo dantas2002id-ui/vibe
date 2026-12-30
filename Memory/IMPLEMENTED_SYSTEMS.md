@@ -34,3 +34,58 @@ Trilha do Vale em F3 ou Trilha.cmd. WASD anda, Shift esquerdo corre, mouse gira 
 Rolagem com entrada pelo ombro e apoio no plano do piso. Corrida com avanço do quadril, inclinação do peito e recuperação do calcanhar. Alcance e invulnerabilidade preservados.
 Corrida com balanço longitudinal dos cotovelos e ombros mais baixos. Flexão do pescoço e da cabeça em pivôs encadeados na rolada.
 Errante com gola seguindo o peito, pele sombreada em paleta comum no rosto, tórax, pescoço e mãos, cotovelos com compressão interna, punhos afunilados e dedos modelados.
+
+Stone.shader aplica trama ao linho, pespontos e desgaste ao colete, textura à faixa e às botas, cota de malha com elos alternados e filetes de latão em aço azulado. O peitoral recebe o motivo da lança da capa. Sentinela e soldado usam quadril, elmo, ombreiras e grevas articulados.
+Sentinela e soldado transferem o peso sobre a perna de apoio. No avanço do Sentinela, a perna de trás impulsiona o corpo e a da frente recebe o peso. Janela de acerto e dano preservados.
+
+Troll da Mata como chefe de teste, pele oliva com manchas, presas, orelhas pontudas, calção de couro e pés descalços. A pose articula o corpo com os mesmos tempos de caminhada, avanço, defesa e golpes. A guarda se abre a curta distância e o troll recolhe os braços para limitar a sobreposição com o jogador.
+
+Troll desarmado com esmagamento em área, soco com passada, sequência de quatro golpes alternados com gancho e martelada final, investida e execução com ambas as mãos. Bloqueios usam os antebraços. O golpe pesado levanta detritos mesmo se o jogador evitar o dano. O troll encurta as pausas quando sua postura permite.
+A execução do troll usa impulso do pé direito, passada com o esquerdo e transferência de peso antes de esmagar. As mãos partem da pose anterior e o cotovelo acompanha o recuo do golpe. Os dois pulsos rápidos do combo têm 0,273 s de preparo e a martelada final tem 0,356 s.
+Estudo realista selecionável por F4 com materiais de couro, linho, pedra e casca, fisionomia esculpida, cabelo em mechas, fogo animado e luz de conjuração.
+
+Assets/CharacterLab/Lab.unity contém manequim MPFB, Animator, IK nativo e câmera próprios. Ver Docs/DevelopmentEnvironment/CharacterPipeline.md.
+
+FieldLab é um ensaio distinto de CharacterLab. Ver CharacterModeling.md, CharacterAnatomy.md, CharacterMaterials.md e CharacterValidation.md. O protagonista de combate e o troll permanecem como estavam.
+
+Arena experimental disponível em Assets/Scenes/ResearchArena.unity. Cenários pelas teclas 7, 8 e 9.
+
+Arena experimental de contato acessível por DuelResearch.Run. Resultados e reprodução em Docs/TechnicalResearch/ComparativeResults/Contact.md.
+
+Ensaio jogável de recuperação na ResearchArena, teclas 4/5/6, Espaço e 0. 1098 ensaios, RESEARCH PASS, CONTACT PASS e ARENA PASS. Instruções em Docs/TechnicalResearch/Experiments/Arena.md. Pendente julgamento humano. Próximo passo técnico é quantificar apoio e deslize do FieldLab.
+
+FieldLab em duplicata com rota real e balanço. Resultados em Docs/TechnicalResearch/Experiments/Support.md. Pouso melhorou. Pico de joelho a 120 Hz e distância entre superfícies continuam pendentes. Sem migração. Segue estudo de material.
+
+Cena Surface isolada e aprovada, 288 amostras e 12 capturas. Resultados em Docs/TechnicalResearch/Experiments/Surface.md. GPU não medida. Próxima tarefa é inverter a ordem das capturas e testar VFX em movimento.
+
+Efeitos na arena concluídos em seis cenários. EFFECT PASS e auditoria de 1458 renderizações em Docs/TechnicalResearch/Experiments/Effects.md. Próximo estudo de V Rising, sem ativar progressão.
+
+AbilityLab isolado, ABILITY PASS 34. Resultados em Docs/TechnicalResearch/Experiments/Abilities.md. Sem pacote ECS ou progressão real. Próximo estudo de relações espaciais de Skyrim.
+
+Skyrim e capela experimental em Docs/TechnicalResearch/Experiments/World.md. CROSSING PASS, 201 posições e áudio sintético medido. Próximo estudo Hades II e contrato futuro de diálogos.
+
+FieldLab em Assets/FieldLab e Assets/Editor/FieldSlip.cs. Docs/TechnicalResearch/Experiments/Flex.md registra arco de giro, alvo de mão livre e separação de solas e botas a 30, 60 e 120 Hz nos dois sentidos. VerifyCurrent.ps1 passou com os seis ensaios. A instrumentação seguinte detectou alcance excedido na inversão lateral. Continuar por AimAudit.cjs. Nada migrado para o jogo.
+
+Menu de editor Cinza → Comparar movimento com controle, ajuste e lado oposto. Foco nos pés, velocidade de 25%, pausa e avanço de quadro. A prévia é um trajeto prescrito. Não substitui controle de jogo. Procedimento em Docs/TechnicalResearch/Experiments/Flex.md.
+Trilha livre em Cinza → Comparar movimento e comparação de parry por teclas 1, 2 e 3 na ResearchArena. Ver Docs/TechnicalResearch/Experiments/FieldFree.md e Protection.md. Tabelas de alcance, piso, defesa e parry conferidas. Não houve alteração do duelo principal. Pendente comprovação humana dos controles.
+Instrumentação de perseguição e comparação de primeira intenção no editor. Proposta 7 permanece experimental. Ver Docs/TechnicalResearch/Experiments/Pursuit.md.
+
+ResearchArena executa duelos automatizados com cinco trajetórias e ensaio sincronizado por terceira magia. Instrumentação exclusiva de editor em ResearchEncounters. Ver Docs/TechnicalResearch/Experiments/Encounters.md.
+
+FieldLab compara terreno, controle livre e rota com meias-voltas. Comandos, variantes e métricas em Docs/TechnicalResearch/Experiments/Support.md e Alternate.md. DuelResearch.Boundary reproduz eventos de expiração por passo.
+
+FieldReview oferece quatro prévias e exploração com ajuste do quadril. FieldSeries automatiza sessões isoladas. DuelResearch inclui Cadence, StrikeClock, Fringe, Onset, MovingContact, Bounds, RampContact e Micro somente no editor.
+
+### 2026-12-29 — Trajetória e defesa no editor
+
+Assets/ResearchVariable.cs e Assets/ResearchDeadline.cs acionados por DuelResearch, com sondas condicionais em Duel e Defense. Quatro contatos extras em uma soltura e três parries tardios no controle. Prazo absoluto acertou 832/832 testes de pressão única. Ver Docs/TechnicalResearch/Experiments/Variable.md. Falta validar repetição, interrupção e consumo. Sem integração.
+
+- Ensaios de editor para defesa repetida, corrida lateral, giro e separação das botas. Métodos e comandos em Docs/TechnicalResearch/Experiments/Switchback.md e Variable.md.
+
+- DuelResearch.PairClock e PairFine simulam dois socos com pausa. Retreat, Rim e Space medem recuo parcial e influência da borda. Apenas no editor.
+
+- FieldSlip grava geometria somente nos intervalos de interesse de séries específicas. MeshCheckAudit.cjs e BootReport.cjs separam cruzamentos em poses e interpolações. EdgeOnly testa regra 17 perto do limite do duelo.
+
+- Cinza → Comparar movimento inclui E e F, controle livre e pausas adicionais. E é Reserve e F é Budget em zigue-zague.
+
+- Ensaio de editor -cinzaKneePhase com dados separados por rota, variante e frequência. Ver Docs/Relatorio-Retomada.md.

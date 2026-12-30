@@ -1,0 +1,21 @@
+# PE e nomes detectados | leitura estática
+- DarkSoulsIII.exe | Amd64 | CLR = False
+  - Marcadores ASCII ou UTF16LE presentes entre os pesquisados → .anibnd, ActionButtonParam, AtkParam_Npc, AtkParam_Pc, AttackElementCorrectParam, BehaviorParam, CharaInitParam, Dantelion, EquipParamProtector, EquipParamWeapon, EzState, FootIk, GameAreaParam, GoalCommon, GuardBreak, Havok, Havok Behavior, HitEffectSeParam, HitEffectSfxParam, hkaAnimation, hkaDefaultAnimatedReferenceFrame, hkbBehaviorGraph, hkbBehaviorGraphData, hkbBehaviorReferenceGenerator, hkbBlenderGenerator, hkbCharacterControllerModifier, hkbClipGenerator, hkbEventDrivenModifier, hkbFootIkDriver, hkbFootIkModifier, hkbGetUpModifier, hkbHandIkModifier, hkbManualSelectorGenerator, hkbPoweredRagdollControlsModifier, hkbRigidBodyRagdollControlsModifier, hkbStateMachine, hkbTransitionEffect, hkx, LockOn, Lua, NpcParam, NpcThinkParam, Rolling, SpEffectParam, SpEffectVfxParam, SuperArmor, SwordArtsParam, ThinkParam, TimeAct, Toughness, ToughnessParam
+- sekiro.exe | Amd64 | CLR = False
+  - Marcadores ASCII ou UTF16LE presentes entre os pesquisados → .anibnd, ActionButtonParam, AtkParam_Npc, AtkParam_Pc, AttackElementCorrectParam, BehaviorParam, CharaInitParam, Dantelion, Deflect, EquipParamProtector, EquipParamWeapon, EzState, FootIk, GameAreaParam, GoalCommon, GuardBreak, GuardParam, Havok, Havok Behavior, HitEffectSeParam, HitEffectSfxParam, hkaAnimation, hkaDefaultAnimatedReferenceFrame, hkbBehaviorGraph, hkbBehaviorGraphData, hkbBehaviorReferenceGenerator, hkbBlenderGenerator, hkbCharacterControllerModifier, hkbClipGenerator, hkbEventDrivenModifier, hkbFootIkDriver, hkbFootIkModifier, hkbGetUpModifier, hkbHandIkModifier, hkbManualSelectorGenerator, hkbPoweredRagdollControlsModifier, hkbRigidBodyRagdollControlsModifier, hkbStateMachine, hkbTransitionEffect, hkx, JustGuard, JustGuardParam, LockOn, Lua, NpcParam, NpcThinkParam, Rolling, SpEffectParam, SpEffectVfxParam, SuperArmor, SwordArtsParam, ThinkParam, ThrowParam, TimeAct, Toughness, ToughnessParam
+- VRising.exe | Amd64 | CLR = False
+- NoRestForTheWicked.exe | Amd64 | CLR = False
+- Hades2.exe | Amd64 | CLR = False
+- SkyrimSE.exe | Amd64 | CLR = False
+- DD2.exe | Amd64 | CLR = False
+- PathOfExileSteam.exe | Amd64 | CLR = False
+- valheim.exe | Amd64 | CLR = False
+- VRising · ScriptingAssemblies.json → Unity.RenderPipelines.HighDefinition.Config.Runtime.dll, Unity.RenderPipelines.Core.ShaderLibrary.dll, Unity.Entities.Hybrid.HybridComponents.dll, ProjectM.Gameplay.Scripting.dll, Unity.Entities.UI.dll, Unity.RenderPipelines.Core.Runtime.dll, Unity.Entities.dll, Unity.Entities.Hybrid.dll, ProjectM.Gameplay.Systems.dll, Unity.RenderPipelines.ShaderGraph.ShaderGraphLibrary.dll, Unity.Entities.Graphics.dll, Unity.RenderPipelines.HighDefinition.Runtime.dll
+- NoRestForTheWicked · ScriptingAssemblies.json → __moonCoreRendering.dll, Unity.RenderPipelines.Core.Runtime.dll, Unity.RenderPipelines.Core.Runtime.Shared.dll, Unity.RenderPipelines.Core.ShaderLibrary.dll, Unity.RenderPipelines.GPUDriven.Runtime.dll, Unity.RenderPipelines.ShaderGraph.ShaderGraphLibrary.dll
+- Hades II · Content · Lua com marcador TextLines → 155
+- Hades II · Content · Lua com marcador PlayOnce → 114
+- Hades II · Content · Lua com marcador RequiredTextLines → 1
+- Hades II · Content · Lua com marcador GameStateRequirements → 314
+- Hades II · Content · Lua com marcador Portrait → 95
+- Hades II · Content · Lua com marcador VoiceLines → 276
+- Valheim · tipos presentes na assembly_valheim.dll → Character, FootStep, Player, ZNetView, EnvMan, GameCamera, ZoneSystem, ClutterSystem, Heightmap, TerrainComp, Player

@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using System.Collections.Generic;
 
 public partial class Sanctuary {
@@ -86,6 +86,9 @@ public partial class Sanctuary {
     void Wanderer(Fighter f,Transform t){
         foreach(var color in new[]{Skin,"db8c61","da8e61","f4d4ad","ac5841"})Paint(color).SetFloat("_Finish",5);
         foreach(var color in new[]{Hair,"54302a","46262a","362126","41232a"})Paint(color).SetFloat("_Finish",6);
+        foreach(var fabric in new[]{Linen,"e1b98a","c58c5d","ac724c"})Paint(fabric).SetFloat("_Finish",11);
+        foreach(var fabric in new[]{Pants,"362f39",Moss,"94844d"})Paint(fabric).SetFloat("_Finish",15);
+        foreach(var leather in new[]{"55332a","90573b","593428","482824","8e5b3e"})Paint(leather).SetFloat("_Finish",16);
         Portrait(t);
         hipsRig=Node(t,"Bacia",V(0,.84f,0));
         Forge(hipsRig,Vector3.zero,.192f,.146f,Pants,-.124f,.8f,-.041f,1.03f,.091f,.94f);
@@ -124,30 +127,47 @@ public partial class Sanctuary {
     float Running(Fighter f)=>f==hero&&f.move==Move.Idle&&!leftDown?Ease((f.velocity.magnitude-1.2f)/3.4f):0;
     void Spine(Fighter f,float stride,float speed,float lateral,float tuck){
         float phase=Mathf.Cos(f.step)*speed;
-        float breath=Mathf.Sin(Time.time*3.7f);
+        float breath=natural?Mathf.Sin(Time.time*2.12f)+.12f*Mathf.Sin(Time.time*4.24f):Mathf.Sin(Time.time*3.7f);
         float free=f.hp==0?0:1-tuck;
         float swing=stride*Vector3.Dot(f.velocity,f.root.forward)/4.6f;
         var rotation=f.body.localRotation;
         var neutral=Quaternion.Slerp(Quaternion.identity,Quaternion.Inverse(rotation),free);
-        hipsRig.localRotation=Quaternion.Slerp(Quaternion.identity,neutral,.76f)*Quaternion.Euler(0,-13*swing+9*lateral,-6*phase);
+        bool armored=f==guard;
+        var pelvis=Quaternion.Slerp(Quaternion.identity,neutral,.76f)*Quaternion.Euler(0,-13*swing+9*lateral,-6*phase);
+        if(armored)PivotPlate(armorHip,Vector3.up*.84f,pelvis,Vector3.zero);
+        else hipsRig.localRotation=pelvis;
         // Rotate the cervical chain, never translate the head off its socket.
         var glance=Quaternion.Slerp(Quaternion.identity,neutral,.81f)*Quaternion.Euler(3+2*phase,-3*stride,-4*lateral);
-        if(onTrail)glance*=Quaternion.Euler(4*crouch,22*lookTurn,0);
-        var baseTurn=Quaternion.Euler(11*speed+2*breath,0,-3*phase);
-        neck.localRotation=Quaternion.Slerp(baseTurn,Quaternion.Euler(48,-12,20),tuck);
-        skull.localRotation=Quaternion.Slerp(Quaternion.Inverse(baseTurn)*glance,Quaternion.Euler(20,-7,0),tuck);
-        if(tuck>0){
-            hipsRig.localRotation=Quaternion.Slerp(hipsRig.localRotation,Quaternion.Euler(-29,0,0),tuck);
+        if(armored)PivotPlate(helmRig,Vector3.up*1.43f,Quaternion.Slerp(Quaternion.identity,glance,.72f),Vector3.zero);
+        else {
+            if(onTrail)glance*=Quaternion.Euler(4*crouch,22*lookTurn,0);
+            var baseTurn=Quaternion.Euler(11*speed+2*breath,0,-3*phase);
+            if(natural)glance*=Quaternion.Euler(-1.25f*phase,3.1f*swing+.86f*breath,-1.75f*stride);
+            neck.localRotation=Quaternion.Slerp(baseTurn,Quaternion.Euler(48,-12,20),tuck);
+            skull.localRotation=Quaternion.Slerp(Quaternion.Inverse(baseTurn)*glance,Quaternion.Euler(20,-7,0),tuck);
+            if(tuck>0){
+                hipsRig.localRotation=Quaternion.Slerp(hipsRig.localRotation,Quaternion.Euler(-29,0,0),tuck);
+            }
+            tails.localRotation=Quaternion.Euler(12+32*speed+14*phase,0,-6-9*stride);
         }
-        tails.localRotation=Quaternion.Euler(12+32*speed+14*phase,0,-6-9*stride);
         for(int i=0;i<2;i++){
             float side=i*2-1;
+            if(armored&&!common){
+                var aim=fistAim[i];
+                float push=Mathf.Clamp(aim.z-.43f,-.5f,.76f);
+                guardShoulders[i]=V(side*(.335f-.056f*raisedFists),1.25f+.074f*raisedFists+.028f*phase*side,.041f+.156f*push-.047f*swing*side);
+                continue;
+            }
             var target=f.arm.localPosition+f.arm.localRotation*V(0,0,i==1?.365f:.168f);
             float lift=Mathf.Clamp(target.y-1,-.18f,.5f);
             float forward=Mathf.Clamp(target.z-.31f,-.25f,.36f);
             if(i==0&&IsSpell(f.move))forward=.26f*Ease(f.age/.18f);
-            if(onTrail){lift=air*.45f; forward=-side*.1f*stride;}
+            if(!armored&&onTrail){lift=air*.45f; forward=-side*.1f*stride;}
             var moving=V(side*(.242f-.06f*forward),1.26f+.16f*lift+.035f*phase*side+.013f*breath,.32f*forward-.046f*swing*side+.012f);
+            if(armored){
+                guardShoulders[i]=V(side*(common?.305f:.34f),1.246f,common?0:.046f)+.79f*(moving-V(side*.242f,1.26f,0));
+                continue;
+            }
             if(f.move==Move.Idle){
                 float run=Running(f)*(onTrail?1-air:1);
                 float swingArm=-side*(.92f*stride+.08f*phase);
@@ -160,12 +180,23 @@ public partial class Sanctuary {
     void Leg(Fighter f,int i,float side){
         var foot=f.feet[i];
         Vector3 ankle=foot.localPosition+foot.localRotation*V(0,-.137f,0);
-        Vector3 hip=hipsRig.localPosition+hipsRig.localRotation*V(side*.102f,0,0);
+        bool armored=f==guard;
+        var rotation=armored?armorHip.localRotation:hipsRig.localRotation;
+        Vector3 hip=Vector3.up*.84f+rotation*V(side*(armored?.124f:.102f),0,0);
         Vector3 line=hip-ankle;
-        Vector3 bend=Vector3.ProjectOnPlane(hipsRig.localRotation*V(side*.24f,0,1),line).normalized;
+        Vector3 bend=Vector3.ProjectOnPlane(rotation*V(side*.24f,0,1),line).normalized;
         Vector3 knee=Vector3.Lerp(ankle,hip,.49f)+bend*Mathf.Sqrt(Mathf.Max(.003f,.145f-line.sqrMagnitude*.25f));
-        Trouser(i,ankle,knee,hip);
-        Join(shins[i],ankle,knee);
+        if(armored){
+            var shin=greaves[i];
+            Join(shin,ankle,knee);
+            var scale=shin.localScale;
+            scale.y/=.317f;
+            shin.localScale=scale;
+            shin.localPosition=ankle+shin.localRotation*Vector3.up*(.137f*scale.y);
+        }else{
+            Trouser(i,ankle,knee,hip);
+            Join(shins[i],ankle,knee);
+        }
         Join(f.thighs[i],knee,hip);
     }
 }

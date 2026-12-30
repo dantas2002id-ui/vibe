@@ -110,7 +110,7 @@ public partial class Sanctuary
         RectFill(w-193,43,150,1,"a17e51");Gem(w-118,43,"daba77");
         TextAt(w-118,49,(locked?"Mira travada":"Mira livre")+"   ·   F1  Ajuda",12,true);
         if(!common){
-            TextAt(mid,7,"S E N T I N E L A",19,true,true);
+            TextAt(mid,7,"T R O L L   D A   M A T A",19,true,true);
             TextAt(mid+180,13,guard.hp+" / "+EnemyLife,12,true);
             Bar(mid-218,38,436,9,EnemyHealthRatio,"a62e32");
             Gem(mid-221,42,"ebc37e");
@@ -155,7 +155,7 @@ public partial class Sanctuary
         }
         if(End&&!ShowingFinish){
             RectFill(0,h/2-69,w,138,"110e10e5");
-            TextAt(w/2,h/2-47,hero.hp==0?"VOCÊ CAIU":common?"GUARDA DERROTADO":"SENTINELA DERROTADA",32,true,true);
+            TextAt(w/2,h/2-47,hero.hp==0?"VOCÊ CAIU":common?"GUARDA DERROTADO":"TROLL DERROTADO",32,true,true);
             TextAt(w/2,h/2+13,"R    /    Novo duelo",18,true);
         }
     }

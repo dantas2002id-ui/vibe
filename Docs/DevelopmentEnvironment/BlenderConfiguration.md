@@ -1,0 +1,5 @@
+# Blender portátil
+
+Executar Tools/CharacterLab/Blender.ps1 para interface com perfil isolado. Com -Generate, inicia em background com execução automática de scripts de arquivos desativada e roda Build.py explicitamente. O gerador atua sobre a cena inicial descartável, nunca executar sobre trabalho aberto. Diretórios de configuração e extensões ficam em ../.tools/cinza/profile. O script salva preferências desse perfil, ativa MPFB, Rigify, io_scene_fbx, io_scene_gltf2 e seleciona OptiX na RTX 5060 Ti. CUDA é alternativa se OptiX não aparecer. A aceleração foi detectada, sem benchmark de render Cycles.
+
+Recuperação em outra máquina Windows com a mesma estrutura de diretórios. Restaurar o Blender portátil conforme Memory/TOOLKIT.md. Conferir o hash de ../.tools/cinza/mpfb.zip em [licenças](ToolLicenses.md), descompactar o conteúdo em ../.tools/cinza/profile/extensions/user_default/mpfb com blender_manifest.toml na raiz e rodar a reconstrução. O arquivo Library/Lab.blend é intermediário regenerável. Salvar edições manuais fora da Library.

@@ -1,0 +1,9 @@
+# Validação do laboratório
+
+Com o editor fechado, executar Tools/CharacterLab/Validate.ps1 para testar a cena salva. Com -Rebuild regenera Library/Lab.blend, Assets/CharacterLab/Lab.fbx, configuração de importação, controlador e cena. Preservar ajustes manuais antes de regenerar. O caminho padrão do editor é determinado por ProjectSettings/ProjectVersion.txt.
+
+Reconstrução validada no Windows em Logs/Lab-20261226-152714.log. Saída 0, LAB RESULT True mask=15 feet=710 hands=76. Avatar humanoide válido, 64 ossos e quatro submalhas. Altura de bounds 1,746 em repouso de importação. Idle, Walk, Run e Turn reconhecidos como humanoides. O teste amostra cada estado, deforma a malha, mede mão e pé, exige distância da mão abaixo de 2 cm na amostra de Turn e verifica ausência do objeto Cinza. Os contadores são chamadas com chão detectado ou influência alta de IK, não passos ou acertos independentes. Imagens substituídas em Logs/Lab0.png a Lab3.png. Teste temporal a 30 fps simulados, não é benchmark.
+
+A primeira execução tinha atualizações esparsas do Animator em lote. AlwaysAnimate e tempo controlado corrigiram a amostra de alcance. Revisão visual indica bordas serrilhadas nos recortes por material e pose de pés a refinar. Sem validação de colisões durante combate, inclinações, contato com espada, realismo anatômico final ou roupa simulada. O teste não substitui regressão do jogo.
+
+Antes das instalações foi criado ../Cinza-preRig.tar com Assets, Packages, ProjectSettings, Memory, Planning, Docs exceto LocalReadOnly, AGENTS.md e lançadores anteriores. É uma cópia das fontes de trabalho, não do cache ou dos binários de pesquisa. Para recuperar, extrair em outra pasta e comparar arquivos seletivamente com o editor fechado. Preservar diferenças anteriores ao laboratório. Para falha de dependência conferir Logs/RigUPM.log e Logs/LabExtras.log, restaurar manifest e lock em conjunto. Para falha de importação rever o perfil Blender, mapeamento e log do lote.

@@ -1,0 +1,8 @@
+offset,value,thresholdDouble,direct,explicitFloat,bitsRoundTrip,crossProduct,control75,firstThrustSample
+-3,71.9999771118,72.0000028610,False,False,False,False,False,427
+-2,71.9999847412,72.0000028610,False,False,False,False,False,427
+-1,71.9999923706,72.0000028610,False,False,False,False,False,427
+0,72.0000000000,72.0000028610,False,True,True,True,True,427
+1,72.0000076294,72.0000028610,True,True,True,True,True,414
+2,72.0000152588,72.0000028610,True,True,True,True,True,414
+3,72.0000228882,72.0000028610,True,True,True,True,True,414

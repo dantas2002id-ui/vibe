@@ -32,10 +32,11 @@ public partial class Sanctuary
     // Choose a stance at the end of a move, independently of the next player input.
     void PlanPause(bool opening){
         delay=opening?1.4f:Pressing?Range(.19f,.38f):Cautious?Range(.68f,1.06f):Range(.48f,.94f);
+        if(!common&&!opening&&!Cautious)delay*=.75f;
         if(!opening&&Vector3.Distance(hero.pos,guard.pos)>3.2f)
             delay*=1-.55f*MagePressure;
         stepSign=tactics.Next(2)==0?-1:1;
-        planGuard=tactics.NextDouble()<(common?.81:Pressing?.23:Cautious?.96:.87);
+        planGuard=tactics.NextDouble()<(common?.81:Pressing?.18:Cautious?.83:.53);
         planAt=opening?.82f:delay-Range(.09f,.18f);
     }
     void Think(Vector3 toHero,float dt){
@@ -46,7 +47,7 @@ public partial class Sanctuary
         }
         if(planGuard&&delay<=planAt&&delay>.16f){
             planGuard=false;
-            RaiseGuard(Range(.62f,.93f),tactics.NextDouble()<(common?.71:.74));
+            RaiseGuard(common?Range(.62f,.93f):Range(.37f,.64f),tactics.NextDouble()<(common?.71:.74));
             parryBeat=Range(.1f,blockDuration-.1f);
         }else Circle(toHero,dt);
     }
@@ -83,7 +84,7 @@ public partial class Sanctuary
             Vector3 side=Vector3.Cross(Vector3.up,toHero.normalized);
             if(Vector3.Dot(guard.pos,side)>0) side=-side;
             sidestep=side*1.92f+toHero.normalized*(MagePressure*Mathf.Clamp(toHero.magnitude-2,0,1.32f));
-            if((guard.pos+sidestep).magnitude>7.1f) sidestep-=guard.pos.normalized*.6f;
+            if((guard.pos+sidestep).magnitude>DuelRadius) sidestep-=guard.pos.normalized*.6f;
             guard.StartMove(Move.Sidestep);
             reactionWait=2.8f-1.58f*MagePressure;
             return;
@@ -128,15 +129,3 @@ public partial class Sanctuary
         return true;
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-

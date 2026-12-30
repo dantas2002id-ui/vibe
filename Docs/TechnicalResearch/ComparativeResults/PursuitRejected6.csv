@@ -1,0 +1,9 @@
+range,path,pressure,prior,seed,attack60,attack120,time60,time120
+7.2,still,mage,Idle,4,Heavy,Thrust,1.35,1
+7.2,still,mage,Idle,39,Heavy,Rush,1.35,0.59167
+7.2,still,mage,Idle,97,Heavy,Rush,1.35,0.59167
+7.2,still,mage,Rush,39,Heavy,Thrust,1.35,1
+7.2,still,mage,Rush,51,Heavy,Thrust,1.35,1
+7.2,still,mage,Rush,74,Heavy,Rush,1.35,0.59167
+7.2,still,mage,Rush,97,Heavy,Thrust,1.35,1
+7.2,still,mage,Rush,109,Heavy,Thrust,1.35,1

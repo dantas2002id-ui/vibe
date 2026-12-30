@@ -1,0 +1,10 @@
+test,result
+ordering independent of catalog order,ok
+context and exclusions,ok
+interruption and late event,ok
+save resume and duplicate completion,ok
+visit and cooldown,ok
+presentation independent of audio and grapheme,ok
+version and graph,ok
+changed quest or content,ok
+deterministic replay over interruptions,ok

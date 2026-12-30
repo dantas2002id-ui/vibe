@@ -1,0 +1,9 @@
+range,path,pressure,prior,seed,attack60,attack120,time60,time120
+7.2,cross,neutral,Idle,64,Heavy,Rush,2.56667,1.75833
+7.2,cross,neutral,Idle,71,Heavy,Thrust,2.56667,1.95
+7.2,cross,neutral,Rush,57,Heavy,Rush,2.56667,1.75833
+7.2,cross,neutral,Rush,64,Heavy,Thrust,2.56667,1.95
+7.2,cross,neutral,Rush,71,Heavy,Thrust,2.56667,1.95
+7.2,cross,risk,Idle,71,Heavy,Thrust,2.56667,1.95
+7.2,cross,risk,Rush,64,Heavy,Thrust,2.56667,1.95
+7.2,cross,risk,Rush,71,Heavy,Thrust,2.56667,1.95

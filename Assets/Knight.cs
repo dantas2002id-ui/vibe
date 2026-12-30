@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using System.Collections.Generic;
 
 public partial class Sanctuary
@@ -18,6 +18,7 @@ public partial class Sanctuary
     // Each pair defines the height and radius of one cross-section of the plate.
     Transform Forge(Transform parent,Vector3 p,float width,float depth,string finish,params float[] profile){
         var points=new List<Vector3>();var uv=new List<Vector2>();var indices=new List<int>();
+        bool etched=finish==Cuirass||finish==Blued||finish==Burnished;
         const int sides=12;
         for(int row=0;row<profile.Length-2;row+=2){
             for(int k=0;k<sides;k++){
@@ -28,7 +29,7 @@ public partial class Sanctuary
                     float a=u*2*Mathf.PI;
                     float radius=profile[level+1];
                     points.Add(V(width*radius*Mathf.Sin(a),profile[level],depth*radius*Mathf.Cos(a)));
-                    uv.Add(new Vector2(u,profile[level]));
+                    uv.Add(new Vector2(u,etched?Mathf.InverseLerp(profile[0],profile[profile.Length-2],profile[level]):profile[level]));
                 }
                 indices.AddRange(new[]{index,index+1,index+2,index+1,index+3,index+2});
             }
@@ -52,48 +53,63 @@ public partial class Sanctuary
     }
     void Dress(Fighter f,bool boss){
         var t=f.body=Node(f.root,boss?"Armadura":"Errante",Vector3.zero);
-        if(boss) DressKnight(f,t,boss);
+        if(boss){DressKnight(f,t,boss);MakeTroll(t);}
         else Wanderer(f,t);
         EquipSword(f,t,boss);
     }
+    const string Cuirass="36435b",Blued="323c50",Burnished="647186";
+    Transform helmRig,armorHip;
+    readonly Transform[] pauldrons=new Transform[2],greaves=new Transform[2];
+    readonly Vector3[] guardShoulders=new Vector3[2];
+    // Keep the original authored coordinates while rotating around a moving joint.
+    static void PivotPlate(Transform part,Vector3 pivot,Quaternion rotation,Vector3 offset){
+        part.localRotation=rotation;
+        part.localPosition=pivot-rotation*pivot+offset;
+    }
     void DressKnight(Fighter f,Transform t,bool boss){
-        string plate=boss?BlackSteel:Steel, shade=boss?Iron:BlackSteel, cloth=boss?Wine:Azure;
+        Paint(Blued).SetFloat("_Finish",12);
+        Paint(Burnished).SetFloat("_Finish",13);
+        Paint(Cuirass).SetFloat("_Finish",14);
+        string plate=boss?Blued:Steel, shade=boss?Burnished:BlackSteel, cloth=boss?Wine:Azure;
         float bulk=boss?1.14f:1;
+        armorHip=Node(t,"Cintura articulada",Vector3.zero);
+        helmRig=Node(t,"Elmo",Vector3.zero);
         // Quilted skirt, articulated waist, breastplate, gorget.
-        Forge(t,Vector3.zero,.235f,.17f,Mail,.62f,1.15f,.9f,1,1.4f,.83f);
-        Forge(t,Vector3.zero,.21f,.158f,shade,.72f,1.24f,.91f,1,1.12f,1);
+        Forge(armorHip,Vector3.zero,.235f,.17f,Mail,.62f,1.15f,.9f,1,1.12f,.83f);
+        Forge(armorHip,Vector3.zero,.21f,.158f,shade,.72f,1.24f,.91f,1,1.12f,1);
         for(int i=0;i<3;i++)
             Forge(t,V(0,.946f+.063f*i,0),.21f,.164f,plate,0,1.04f,.016f,1.04f,.078f,.94f);
-        Forge(t,Vector3.zero,.27f*bulk,.208f,plate,1.065f,.77f,1.12f,.89f,1.275f,1,1.39f,.87f,1.43f,.52f);
-        Forge(t,Vector3.zero,.224f,.183f,Leather,.89f,1,.973f,1);
-        Box(t,V(0,.935f,.185f),V(.106f,.075f,.026f),Gold);
-        Box(t,V(-.221f,.896f,.03f),V(.11f,.146f,.163f),Leather);
+        Forge(t,Vector3.zero,.27f*bulk,.208f,Cuirass,1.065f,.77f,1.12f,.89f,1.275f,1,1.39f,.87f,1.43f,.52f);
+        Forge(armorHip,Vector3.zero,.224f,.183f,Leather,.89f,1,.973f,1);
+        Box(armorHip,V(0,.935f,.185f),V(.106f,.075f,.026f),Gold);
+        Box(armorHip,V(-.221f,.896f,.03f),V(.11f,.146f,.163f),Leather);
         Forge(t,Vector3.zero,.202f,.17f,cloth,1.314f,1.17f,1.42f,1.1f,1.477f,.79f);
         Forge(t,Vector3.zero,.192f,.173f,Gold,1.418f,1.08f,1.435f,1.05f);
         f.cape=Cowl(t,cloth);
         // Closed sallet with a recessed visor and a rolled brass rim.
-        Forge(t,Vector3.zero,.149f,.158f,Mail,1.385f,1,1.64f,.96f);
-        Forge(t,Vector3.zero,.153f,.174f,plate,1.453f,.81f,1.545f,1,1.576f,.98f,1.606f,.85f);
-        Forge(t,Vector3.zero,.159f,.183f,"131624",1.572f,1,1.638f,1);
-        Forge(t,Vector3.zero,.173f,.199f,plate,1.622f,1.05f,1.68f,.96f,1.763f,.83f,1.81f,.54f,1.836f,0);
-        Forge(t,Vector3.zero,.18f,.21f,Gold,1.62f,1,1.64f,.992f);
-        Box(t,V(0,1.594f,.178f),V(.19f,.02f,.012f),boss?"+ff532a":"+abedff");
-        Box(t,V(0,1.607f,.189f),V(.025f,.183f,.031f),Gold);
+        Forge(helmRig,Vector3.zero,.149f,.158f,Mail,1.385f,1,1.64f,.96f);
+        Forge(helmRig,Vector3.zero,.153f,.174f,plate,1.453f,.81f,1.545f,1,1.576f,.98f,1.606f,.85f);
+        Forge(helmRig,Vector3.zero,.159f,.183f,"131624",1.572f,1,1.638f,1);
+        Forge(helmRig,Vector3.zero,.173f,.199f,plate,1.622f,1.05f,1.68f,.96f,1.763f,.83f,1.81f,.54f,1.836f,0);
+        Forge(helmRig,Vector3.zero,.18f,.21f,Gold,1.62f,1,1.64f,.992f);
+        Box(helmRig,V(0,1.594f,.178f),V(.19f,.02f,.012f),boss?"+ff532a":"+abedff");
+        Box(helmRig,V(0,1.607f,.189f),V(.025f,.183f,.031f),Gold);
         for(int k=0;k<9;k++){
             float a=(k-4)*.34f;
-            Box(t,V(0,1.668f+.155f*Mathf.Cos(a),.18f*Mathf.Sin(a)),V(.036f,.032f,.068f),Gold).localRotation=Quaternion.Euler(a*Mathf.Rad2Deg,0,0);
+            Box(helmRig,V(0,1.668f+.155f*Mathf.Cos(a),.18f*Mathf.Sin(a)),V(.036f,.032f,.068f),Gold).localRotation=Quaternion.Euler(a*Mathf.Rad2Deg,0,0);
         }
         for(int i=0;i<2;i++){
             float s=i*2-1;
             if(boss){
-                horns[i]=Forge(t,V(s*.139f,1.67f,0),.07f,.07f,Gold,0,1,.13f,.68f,.37f,0);
+                horns[i]=Forge(helmRig,V(s*.139f,1.67f,0),.07f,.07f,Gold,0,1,.13f,.68f,.37f,0);
                 horns[i].localRotation=Quaternion.Euler(-18,0,-s*34);
             }
+            var pad=pauldrons[i]=Node(t,"Ombreira",Vector3.zero);
             for(int j=0;j<3;j++){
                 var p=V(s*(.25f*bulk+.035f*j),1.367f-.068f*j,0);
-                Forge(t,p,.161f,.17f,j==1?shade:plate,-.054f,1.02f,.016f,.92f,.097f,.53f,.11f,0);
-                Forge(t,p,.167f,.173f,Gold,-.063f,1,-.045f,1);
-                Box(t,p+V(0,-.015f,-.166f),Vector3.one*.03f,Gold);
+                Forge(pad,p,.161f,.17f,j==1?shade:plate,-.054f,1.02f,.016f,.92f,.097f,.53f,.11f,0);
+                Forge(pad,p,.167f,.173f,Gold,-.063f,1,-.045f,1);
+                Box(pad,p+V(0,-.015f,-.166f),Vector3.one*.03f,Gold);
             }
             var glove=f.gloves[i]=Node(t,"Manopla",Vector3.zero);
             Box(glove,Vector3.zero,V(.126f,.12f,.134f),Leather);
@@ -101,13 +117,15 @@ public partial class Sanctuary
             for(int j=-1;j<=1;j++) Box(glove,V(0,.055f,j*.042f),V(.119f,.034f,.032f),shade);
             Box(glove,V(-s*.047f,.012f,.044f),V(.051f,.097f,.057f),Gold);
             var foot=f.feet[i]=Node(t,"Greva",V(s*.133f,.25f,0));
-            Forge(foot,Vector3.zero,.091f,.101f,Iron,-.21f,.74f,-.11f,.83f,.096f,1,.19f,.82f);
-            Forge(foot,V(0,.18f,.029f),.1f,.115f,plate,-.076f,.77f,0,1,.063f,.68f,.08f,0);
+            var shin=greaves[i]=Node(t,"Canela articulada",Vector3.zero);
+            Forge(shin,Vector3.zero,.091f,.101f,Iron,-.21f,.74f,-.11f,.83f,.096f,1,.19f,.82f);
+            Forge(shin,V(0,.18f,.029f),.1f,.115f,plate,-.076f,.77f,0,1,.063f,.68f,.08f,0);
             Forge(foot,V(0,-.178f,.045f),.095f,.159f,shade,-.067f,1,.01f,.96f,.084f,.52f,.087f,0);
             Box(foot,V(0,-.167f,.124f),V(.166f,.064f,.13f),plate);
             f.thighs[i]=Forge(t,Vector3.zero,.106f,.11f,shade,0,.85f,.51f,1,1,1.04f);
             f.upper[i]=Forge(t,Vector3.zero,.089f,.09f,Mail,0,1.11f,1,.91f);
             f.lower[i]=Forge(t,Vector3.zero,.09f,.088f,plate,-.12f,.08f,0,1.12f,.22f,1,.84f,.73f,1,.8f);
+            Forge(f.lower[i],Vector3.zero,.092f,.092f,shade,-.21f,0,-.14f,.7f,0,1.02f,.14f,.88f);
             Forge(f.lower[i],Vector3.zero,.084f,.085f,Gold,.76f,.9f,.86f,.86f);
             Forge(f.lower[i],Vector3.zero,.075f,.08f,shade,.9f,1,1.18f,.94f,1.25f,0);
         }
@@ -173,6 +191,11 @@ public partial class Sanctuary
         }
         Vector3 axis=grip-shoulder;
         Vector3 bend=Vector3.ProjectOnPlane(V(side*.56f,-1,-.58f),axis).normalized;
+        if(f==guard&&!common){
+            // Keep the elbow on the outside of the ribs even with a crossed grip.
+            Vector3 pole=V(side*1.27f,-.84f,.15f);
+            bend=Vector3.ProjectOnPlane(pole,axis).normalized;
+        }
         if(tuck>0){
             var fold=Vector3.ProjectOnPlane(V(side*.32f,-1,.52f),axis).normalized;
             bend=Vector3.Slerp(bend,fold,tuck);
@@ -195,6 +218,9 @@ public partial class Sanctuary
             return;
         }
         Join(f.upper[i],shoulder,elbow);Join(f.lower[i],elbow,grip);
-        Join(f.thighs[i],f.feet[i].localPosition+f.feet[i].localRotation*V(0,.18f,0),V(side*.124f,.865f,0));
+        var pivot=V(side*.305f,1.246f,0);
+        var follow=Quaternion.FromToRotation(Vector3.down,elbow-shoulder);
+        PivotPlate(pauldrons[i],pivot,Quaternion.Slerp(Quaternion.identity,follow,.46f),shoulder-pivot);
+        Leg(f,i,side);
     }
 }

@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using System.Collections.Generic;
 
 public partial class Sanctuary {
@@ -48,10 +48,10 @@ public partial class Sanctuary {
         var baseOfSkull=neck.localPosition+q*skull.localPosition;
         for(int i=0;i<NeckSides;i++){
             Vector3 start=ribs[ribs.Length-NeckSides-1+i];
-            Vector3 end=baseOfSkull+head*jawLine[i];
+            Vector3 end=baseOfSkull+head*Vector3.Scale(jawLine[i],skull.localScale);
             float a=2*Mathf.PI*i/NeckSides,x=Mathf.Sin(a),z=Mathf.Cos(a);
-            var middle=neck.localPosition+q*V(.071f*x,.075f,.006f+.069f*z);
-            var upper=baseOfSkull+head*V(.067f*x,-.023f,.006f+.065f*z);
+            var middle=neck.localPosition+q*V((natural?.059f:.071f)*x,.075f,.006f+(natural?.057f:.069f)*z);
+            var upper=baseOfSkull+head*Vector3.Scale(V(.067f*x,-.023f,.006f+.065f*z),skull.localScale);
             for(int j=0;j<NeckRows;j++){
                 float t=j/(NeckRows-1f),s=1-t;
                 neckPoints[j*NeckSides+i]=s*s*s*start+3*s*t*(s*middle+t*upper)+t*t*t*end;

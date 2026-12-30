@@ -15,3 +15,13 @@
 Manter combate 3D em floresta medieval de fantasia sombria, com protagonista humanoide de armadura e acabamento pixel art por shaders.
 Adaptar a referência do protagonista sem armadura preservando o estilo 3D pixelado atual e a armadura dos adversários.
 Preservar o movimento do Errante ao refinar a anatomia. A malha acompanha as poses existentes sem alterar a cinemática nem os tempos de combate.
+
+Compartilhar a lógica de movimento do Errante com os inimigos. Preservar o alcance, os tempos dos ataques e as decisões da IA ao ajustar a pose.
+
+Para avaliar a origem da rigidez das animações, o chefe de teste usa um troll sem armadura. O soldado permanece disponível em F2. A aparência definitiva do chefe segue em aberto.
+
+Manter o Troll da Mata sem arma. A agressividade vem de golpes encadeados e avanços com o corpo. Preservar defesa, parry e esquiva do jogador e a espada do soldado.
+
+O laboratório de personagens fica isolado do protagonista conforme solicitado. Mantido URP. A validação do modelo experimental não autoriza sua adoção no combate.
+
+A solicitação de validar primeiro em cena experimental foi atendida com FieldLab separado do Lab anterior. Nenhuma adoção no combate foi decidida.

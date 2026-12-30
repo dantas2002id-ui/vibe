@@ -11,7 +11,8 @@ public partial class Sanctuary
     }
     void Impact(Fighter attacker,Fighter victim,Vector3 direction){
         bool finish=Finisher(attacker)||attacker.move==Move.Punish;
-        bool heavy=attacker.move==Move.Heavy;
+        bool knuckles=attacker==guard&&!common;
+        bool heavy=attacker.move==Move.Heavy||knuckles&&(attacker.move==Move.Rush||attacker.move==Move.Flurry&&pulse==3);
         force=finish?1.55f:heavy?1.25f:.85f;
         freeze=finish?.094f:heavy?.077f:.042f;
         shake=finish?.155f:heavy?.13f:.074f;
@@ -19,6 +20,7 @@ public partial class Sanctuary
         victim.knock=direction*(finish?9:heavy?6:3.6f);
         sparkAge=0;
         contact=victim.pos+Vector3.up*(victim==guard?1.3f:.95f)-direction*.37f;
+        if(knuckles&&!finish)contact=attacker.move==Move.Heavy?groundHit+Vector3.up*.11f:attacker.gloves[SwingSide<0?0:1].position;
         if(attacker.move==Move.Execute||attacker.move==Move.Punish) ExecutionImpact(victim,direction);
         UpdateSparks();
     }
@@ -51,11 +53,11 @@ public partial class Sanctuary
         float transfer=0;
         float bladeYaw=(boss?55:-39)+stride*6, bladePitch=(boss?-31:-24)+stride*6;
         Vector3 hand=V(.092f,.913f+.05f*stride+.025f*beat,.16f+.065f*stride);
-        if(!boss){
+        {
             float lag=Mathf.Cos(f.step)*speed;
             float running=Running(f);
             float opposite=stride*Mathf.Clamp(travel,-1,1);
-            yaw+=stride*9+opposite*14+lag*4+breath*90-9*running;
+            yaw+=stride*9+opposite*14+lag*4+breath*(boss?38:90)-9*running;
             bladeYaw+=running*(74+10*lag);
             bladePitch+=running*(30-5*stride-12*Mathf.Max(0,travel));
             hand=Vector3.Lerp(hand,V(.254f,.901f+.047f*lag,.012f-.127f*opposite),running);
@@ -66,7 +68,8 @@ public partial class Sanctuary
         }
         string tint="+d6eeff";
         Quaternion sword=Quaternion.Euler(bladePitch,bladeYaw,0);
-        if(f.attacking){
+        bool unarmed=boss&&!common;
+        if(f.attacking&&!unarmed){
             SwordStrike(f,ref yaw,ref pitch,ref height,ref transfer,ref stride,ref hand,ref sword);
             if(!boss&&f.age<Stats(f).wind+Stats(f).active)tint="+80ffff";
         }
@@ -142,7 +145,8 @@ public partial class Sanctuary
             yaw+=9*wind; bladeYaw+=44*wind; bladePitch-=28*wind;
             hand+=V(.04f,.26f,.106f)*wind;
         }
-        float sprint=!boss?Ease((travel-.39f)/.56f)*(trail?1-air:Running(f)):0;
+        float sprint=boss?(f.move==Move.Idle?Ease((travel*4.6f-2.12f)/1.62f):0)
+                         :Ease((travel-.39f)/.56f)*(trail?1-air:Running(f));
         if(!trail&&sprint>0){
             pitch+=13*sprint;
             bladePitch-=15*sprint;
@@ -160,6 +164,19 @@ public partial class Sanctuary
             height+=sprint*(-.059f+.029f*push+.034f*beat);
             transfer=.048f*crouch+.106f*sprint+.065f*launchLean;
         }
+        if(boss&&f.move==Move.Idle){
+            // Shift over the planted leg and rise at mid-stance.
+            float phase=Mathf.Cos(f.step)*speed;
+            height+=.033f*beat+.019f*speed-.018f*speed*Mathf.Cos(2*f.step+2.65f);
+            stride=.36f*stride-.64f*phase;
+        }
+        if(natural&&!boss&&f.move==Move.Idle){
+            float settle=Mathf.Cos(2*f.step-.68f)*speed;
+            pitch+=1.8f*settle;
+            height+=.014f*settle;
+            yaw+=3.6f*speed*Mathf.Sin(f.step-.42f);
+        }
+        if(unarmed)BrawlPose(f,stride,speed,ref pitch,ref yaw,ref height,ref transfer);
         f.arm.localPosition=hand;
         f.arm.localRotation=f.attacking?Quaternion.Slerp(sword,Quaternion.Euler(-37,-54,-55),coverBlend):Quaternion.Euler(bladePitch,bladeYaw,0);
         f.blade.sharedMaterial=Paint(tint=="+d6eeff"?Edge:tint);
@@ -171,7 +188,7 @@ public partial class Sanctuary
         }else if(f.move==Move.Roll){
             ShoulderRoll(f,tuck,pitch,yaw,stride,lateral,height,transfer);
         }else{
-            f.body.localRotation=Quaternion.Euler(pitch-16*f.recoil,yaw,(1-.68f*sprint)*(3*stride+(boss?0:4*Mathf.Cos(f.step)*speed))+6*f.recoil-7*lateral);
+            f.body.localRotation=Quaternion.Euler(pitch-16*f.recoil,yaw,(1-.68f*sprint)*(3*stride+(boss?2.6f:4)*Mathf.Cos(f.step)*speed)+6*f.recoil-7*lateral);
             // Turn around the pelvis, leaving the planted foot independent of the rib cage.
             var hips=Vector3.up*.84f;
             f.body.localPosition=hips-f.body.localRotation*hips+V(.044f*stride+.07f*lateral,height,transfer-.12f*f.recoil);
@@ -185,8 +202,9 @@ public partial class Sanctuary
             f.arm.localRotation=Quaternion.Slerp(f.fromSword,f.arm.localRotation,alpha);
             f.arm.localPosition=center-f.arm.localRotation*offset;
         }
-        if(!boss){Spine(f,stride,speed,lateral,tuck);FlexWaist(f,tuck);}
-        FitGrip(f);
+        Spine(f,stride,speed,lateral,tuck);
+        if(!boss)FlexWaist(f,tuck);
+        if(!unarmed)FitGrip(f);
         if(boss) f.cape.localRotation=Quaternion.Euler(12-8*tuck+16*speed+stride*4+breath*75,0,2*stride);
         Vector3 local=f.body.InverseTransformDirection(gait.normalized);
         float plant=f.attacking?Ease(f.age/.14f)*(1-Ease((f.age-Stats(f).wind-Stats(f).active)/Stats(f).recovery)):0;
@@ -204,7 +222,8 @@ public partial class Sanctuary
                 float lift=swing*swing*speed;
                 Vector3 along=f.root.InverseTransformDirection(gait.normalized);
                 float step=sign*Mathf.Asin(Mathf.Clamp(Mathf.Sin(f.step),-1,1))*.248f*speed;
-                Vector3 anchor=V(sign*(.149f+.06f*plant-(boss?0:.044f*speed)),.249f+.215f*lift,-sign*(.065f*(1-speed)+.18f*plant))+along*step;
+                if(boss)step/=f.root.localScale.x;
+                Vector3 anchor=V(sign*(.149f+.06f*plant-(boss?.023f:.044f)*speed),.249f+.215f*lift,-sign*(.065f*(1-speed)+.18f*plant))+along*step;
                 if(trail){
                     float walk=1-Ease((speed-.44f)/.5f);
                     anchor.z=Mathf.Lerp(anchor.z,sign*(Mathf.Sin(f.step)*.269f-.02f),walk*Ease(speed/.32f));
@@ -213,9 +232,12 @@ public partial class Sanctuary
                 }
                 float support=f.move==Move.Roll?1-Ease(f.age/.09f)+Ease((f.age-.36f)/.13f):1;
                 var foot=f.feet[i];
-                foot.localPosition=Vector3.Lerp(foot.localPosition,f.body.InverseTransformPoint(f.root.TransformPoint(anchor)),support);
                 Quaternion angle=Quaternion.Euler(lift*32*along.z,sign*10+12*lateral,-lift*25*along.x);
-                if(sprint>0){SprintFoot(f,sign,sprint,ref anchor,ref angle);foot.localPosition=Vector3.Lerp(foot.localPosition,f.body.InverseTransformPoint(f.root.TransformPoint(anchor)),support);}
+                if(unarmed&&f.move==Move.Punish)PunishFoot(f,sign,ref anchor,ref angle);
+                else if(boss&&f.move==Move.Rush)RushFoot(f,sign,ref anchor,ref angle);
+                else if(boss&&speed>0)ArmorStep(f,sign,along,speed,sprint,ref anchor,ref angle);
+                else if(sprint>0)SprintFoot(f,sign,sprint,ref anchor,ref angle);
+                foot.localPosition=Vector3.Lerp(foot.localPosition,f.body.InverseTransformPoint(f.root.TransformPoint(anchor)),support);
                 if(trail)angle=Quaternion.Slerp(angle,Quaternion.Euler(sign>0?13:55,sign*8,0),air);
                 foot.localRotation=Quaternion.Slerp(foot.localRotation,Quaternion.Inverse(f.body.localRotation)*angle,support);
             }
@@ -224,7 +246,8 @@ public partial class Sanctuary
                 foot.localPosition=Vector3.Lerp(foot.localPosition,V(sign*.142f,.78f+.053f*sign,.198f+sign*.06f),tuck);
                 foot.localRotation=Quaternion.Slerp(foot.localRotation,Quaternion.Euler(61,sign*8,0),tuck);
             }
-            Articulate(f,i,sign,stride,tuck);
+            if(unarmed)BrawlArm(f,i,sign);
+            else Articulate(f,i,sign,stride,tuck);
         }
         if(!boss&&f.move==Move.Roll&&f.hp>0)RollSupport(f);
     }

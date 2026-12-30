@@ -1,0 +1,7 @@
+# Fluxo de animação do percurso
+
+A cena Assets/FieldLab/Field.unity é um ensaio dirigido de 25 segundos repetido. O personagem alterna equipamentos entre voltas. Não recebe input de combate. As teclas C e V alternam câmera de jogo e inspeção, com prioridade de V. A exceção de inicialização fica dentro de UNITY_EDITOR em Assets/Duel.cs. Nenhuma alteração no dano, controle, navegação ou câmera original. Não incluir a cena no build principal.
+
+Field.py exporta quatro clipes cíclicos com contrarrotação da coluna, pelve móvel, clavículas e falanges. FieldSetup importa Idle, Walk, Run e Turn e configura Animator Controller de uma camada com IK Pass. FieldMotion usa CrossFadeInFixedTime de 140 ms somente quando muda o clipe. A velocidade do ciclo varia com a trajetória. O giro, deslocamentos relativos ao alvo, sprint, frenagem e respostas de combate são variações por código, não 19 arquivos de animação diferentes.
+
+O relógio e a raiz são do percurso, sem aplicar Root Motion. Mantém o alinhamento com a arquitetura original, que usa posição lógica e temporizadores. O arco da espada é governado por preparação e retorno, com respostas curtas de guarda e deflexão. Não há ataque adversário simulado nem evento real de parry. A esquiva é lateral. Não há rolamento acrobático nesse ensaio. O teste não mede latência de controle. Para a migração, substituir o relógio por estado e velocidade de Fighter e comparar visualmente as janelas de contato existentes antes de configurar árvore de mistura ou máscaras adicionais.

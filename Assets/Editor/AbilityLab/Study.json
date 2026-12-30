@@ -1,0 +1,11 @@
+{
+ "spells":[
+  {"id":"ice","school":"frost","slot":"Q","aim":"bolt","cost":16,"cast":190,"recover":250,"cooldown":2400,"capacity":1,"speed":13,"lifetime":1350,"radius":0.74162,"effects":[{"op":"damage","value":18},{"op":"pressure","value":8},{"op":"chill","duration":1800}]},
+  {"id":"ray","school":"arcane","slot":"E","aim":"line","cost":28,"cast":320,"recover":390,"cooldown":4000,"capacity":1,"range":16,"radius":0.8,"effects":[{"op":"damage","value":32},{"op":"pressure","value":15}]},
+  {"id":"pulse-study","school":"frost","slot":"test","aim":"area","cost":12,"cast":150,"recover":240,"cooldown":3000,"capacity":2,"radius":3.5,"effects":[{"op":"damage","value":8},{"op":"pressure","value":5},{"op":"chill","duration":1200},{"op":"dot","duration":1500,"interval":500,"value":3,"maxStacks":2}]}
+ ],
+ "modifiers":[
+  {"id":"cold-edge","source":"weapon","slot":"E","op":"shatter","value":9},
+  {"id":"focus","source":"passive","slot":"Q","op":"rate","value":25}
+ ]
+}
